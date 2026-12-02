@@ -1,0 +1,1444 @@
+{
+  "tab": "API reference",
+  "tags": [
+    {
+      "name": "Account",
+      "description": "Who you are, your plan and quotas, and your notification and email settings."
+    },
+    {
+      "name": "Balances",
+      "description": "What you owe and what you're owed, overall and person by person."
+    },
+    {
+      "name": "Activity",
+      "description": "What happened recently across your groups and friends."
+    },
+    {
+      "name": "Expenses",
+      "description": "Add, edit, delete, and restore expenses."
+    },
+    {
+      "name": "Recurring expenses",
+      "description": "Expenses that repeat on a schedule, like rent or subscriptions."
+    },
+    {
+      "name": "Payments",
+      "description": "Record settle-ups between people, and remind people who owe you."
+    },
+    {
+      "name": "Groups",
+      "description": "Trips, homes, and other groups of people sharing costs."
+    },
+    {
+      "name": "Group members",
+      "description": "Who's in a group, and their roles."
+    },
+    {
+      "name": "Friends",
+      "description": "The people you split with one on one."
+    },
+    {
+      "name": "Guests",
+      "description": "People without a BananaSplit account that you manage."
+    },
+    {
+      "name": "Bill sessions",
+      "description": "Split an itemized bill: everyone claims what they had, then it becomes one expense."
+    },
+    {
+      "name": "Comments and reactions",
+      "description": "Comments, replies, reactions, and likes on expenses and groups."
+    },
+    {
+      "name": "Receipt scanning",
+      "description": "Turn photos of receipts, bills, and bank statements into expenses."
+    },
+    {
+      "name": "Imports",
+      "description": "Bring your history over from Splitwise."
+    },
+    {
+      "name": "Lookups",
+      "description": "Currencies, categories, and places to use in expenses."
+    }
+  ],
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/current-user",
+      "tag": "Account",
+      "summary": "Get your account",
+      "description": "Returns your own account, including private details like your email, phone number, IBAN, locale and default currency (EUR if you haven't set one)."
+    },
+    {
+      "method": "GET",
+      "path": "/users/:id",
+      "tag": "Account",
+      "summary": "Get a user's profile",
+      "description": "Returns someone's public profile: name, image, username, bio, currency, and guest and Gold status. If you're friends, you also get their phone number, IBAN, the friendship and your balance with them. Your own ID returns your full account. A merged guest returns `410` with `mergedIntoUserId`."
+    },
+    {
+      "method": "GET",
+      "path": "/users",
+      "tag": "Account",
+      "summary": "Search for users",
+      "description": "Finds people by their exact email address or part of their username, and returns up to 20, exact matches first. Each result shows any friendship or request you already have with them. You never appear in the results.",
+      "params": {
+        "q": "Required, up to 254 characters. Fewer than 3 characters returns an empty list."
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/users/avatar",
+      "tag": "Account",
+      "summary": "Upload your profile photo",
+      "description": "Replaces your profile photo with the image you upload, and returns your updated account.",
+      "params": {
+        "image": "The image file, as a multipart form field: JPEG, PNG, WebP, GIF, HEIC/HEIF or AVIF, up to 20 MB."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/quotas",
+      "tag": "Account",
+      "summary": "Get your feature quotas",
+      "description": "Returns what you've used and your limit for each feature with one: `payment.reminder`, `snap.scan` (receipt scans), `recurring.expense` and `guest.managed`. A `limit` of `null` means unlimited, and monthly quotas reset at `resetsAt` (UTC).",
+      "params": {
+        "groupId": "A group you're in. Shows what applies inside it, such as the group's shared Gold when you don't have Gold yourself."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/billing/entitlements",
+      "tag": "Account",
+      "summary": "Get your plan",
+      "description": "Returns your Banana Gold status: your plan (`free` or `gold`), your subscription's status, renewal and period end, your feature quotas, and whether you have receipt scans left (`canUseSnap`)."
+    },
+    {
+      "method": "GET",
+      "path": "/billing/groups/:groupId/entitlements",
+      "tag": "Account",
+      "summary": "Get your plan in a group",
+      "description": "Returns what applies to you inside a group: your own Gold if you have it, otherwise the group's Gold and its shared quotas. `scope` (`user` or `group`) says which. You must be in the group."
+    },
+    {
+      "method": "GET",
+      "path": "/billing/group-gift",
+      "tag": "Account",
+      "summary": "See which group has your Gold",
+      "description": "Returns the group you've given your Banana Gold to, with when you gave it and its shared quotas, or `gift: null` if you haven't. Giving or moving it needs the app."
+    },
+    {
+      "method": "GET",
+      "path": "/notifications/preferences",
+      "tag": "Account",
+      "summary": "Get your notification settings",
+      "description": "Returns which kinds of push notifications you get on all your devices: `expenses`, `payments`, `reminders`, `comments`, `friends`, `groups` and `news`. All are on by default except `news`."
+    },
+    {
+      "method": "PUT",
+      "path": "/notifications/preferences",
+      "tag": "Account",
+      "summary": "Update your notification settings",
+      "description": "Turns kinds of push notifications on or off on all your devices. Send only the ones you want to change; you get all of them back.",
+      "params": {
+        "expenses": "Expenses you're in being added, edited, deleted or restored, and bills split with you.",
+        "payments": "Payments you're in being recorded, edited, deleted or restored.",
+        "reminders": "Nudges to settle up, and upcoming recurring expenses.",
+        "comments": "Comments, attachments, reactions and likes.",
+        "friends": "Friend requests, accepted requests, used invites and merged guests.",
+        "groups": "Being added to a group, or made or removed as its admin.",
+        "news": "News from BananaSplit. Off by default."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/marketing/preferences",
+      "tag": "Account",
+      "summary": "Get your email preferences",
+      "description": "Returns your email address and whether you're subscribed to BananaSplit emails, overall and per channel (`marketing` and `digest`): `subscribed`, `unsubscribed` or `suppressed`.",
+      "params": {
+        "channel": "`marketing` or `digest`, to focus `status` on that channel."
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/marketing/preferences",
+      "tag": "Account",
+      "summary": "Update your email preferences",
+      "description": "Subscribes you to or unsubscribes you from BananaSplit emails, on one channel or all of them, and returns your updated preferences.",
+      "params": {
+        "subscribed": "`true` to subscribe, `false` to unsubscribe.",
+        "channel": "`marketing` or `digest`. Leave it out to change every channel."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/balance",
+      "tag": "Balances",
+      "summary": "Get your overall balance",
+      "description": "Returns your net balance with everyone (`balance`), split into what you're owed (`totalOwed`) and what you owe (`totalOwing`), in your currency. Groups you've excluded from your balance are left out and listed in `excludedGroups`."
+    },
+    {
+      "method": "GET",
+      "path": "/balance/users",
+      "tag": "Balances",
+      "summary": "List your balances by person",
+      "description": "Lists everyone you have a balance with, friends or not, largest first. Each shows what they owe you, what you owe them, and the net `balance` (positive means they owe you), in your currency."
+    },
+    {
+      "method": "GET",
+      "path": "/balance/breakdown",
+      "tag": "Balances",
+      "summary": "Get your balance breakdown",
+      "description": "Shows where your overall balance comes from: one entry per group and one per person outside groups, largest first, with the same totals as `GET /balance`. Excluded groups are listed apart, and `excludedBalance` is what they'd add. Positive amounts are owed to you."
+    },
+    {
+      "method": "GET",
+      "path": "/my/balance",
+      "tag": "Balances",
+      "summary": "Get your personal spending",
+      "description": "Returns how much you've spent on personal expenses over a period, in your currency: expenses only you paid for and share in, outside any group or friendship. Money spent is negative.",
+      "params": {
+        "period": "`daily`, `monthly` (default), `yearly` or `lifetime`. Counts from the start of the current day, month or year.",
+        "timezone": "IANA time zone the period starts in, such as `Europe/Lisbon`. Defaults to UTC."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/users/:id/balances",
+      "tag": "Balances",
+      "summary": "Get your balance with someone",
+      "description": "Returns your net balance with someone in your currency, and a per-group breakdown in `balanceByGroup`, with what's outside groups (`group: null`) first. Positive means they owe you."
+    },
+    {
+      "method": "GET",
+      "path": "/connections",
+      "tag": "Balances",
+      "summary": "List balances with non-friends",
+      "description": "Lists people you aren't friends with but have a balance with, for example from shared groups, largest first, in your currency. Pages by number: without `l` you get everyone.",
+      "params": {
+        "l": "Page size.",
+        "p": "Page number, from 1."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/activities",
+      "tag": "Activity",
+      "summary": "List your activity feed",
+      "description": "Returns your activity feed, newest first: expenses, payments, groups, friendships and guests being created, edited, deleted or restored. Add `q` to search it.",
+      "params": {
+        "q": "Searches summaries, titles, descriptions, people's names and group names.",
+        "l": "Page size, up to 100. Defaults to 100.",
+        "type": "Can repeat: `all` (default), `groups`, `friends`, `payments`, `expenses`, `recurring_expenses`.",
+        "action": "Can repeat: `created`, `updated`, `deleted`, `restored`.",
+        "entityStatus": "`active` for items that still exist, `deleted` for ones deleted since."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/my/activities",
+      "tag": "Activity",
+      "summary": "List your personal expenses",
+      "description": "Lists your personal expenses: ones only you paid for and share in, outside any group or friendship.",
+      "params": {
+        "l": "Page size, 1 to 100. Defaults to 25.",
+        "categoryId": "Only expenses in this category.",
+        "recurring": "`true` for only expenses a recurring rule created, `false` to leave them out.",
+        "sort": "`date` (default) or `amount`.",
+        "direction": "`desc` (default) or `asc`.",
+        "cursor": "`nextCursor` from the previous page, with the same `sort` and `direction`."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/expenses",
+      "tag": "Expenses",
+      "summary": "List your expenses",
+      "description": "Returns the expenses you paid for or have a share in, across all your groups and friends, newest first. Each has your own `share` (`null` if you only paid), and its `payers`, `currency`, `category`, `group` and `recurrence`. Deleted expenses are left out.",
+      "params": {
+        "l": "Page size, 1 to 100. Defaults to 25.",
+        "sort": "`date` (default) or `amount`.",
+        "direction": "`desc` (default) or `asc`.",
+        "recurring": "`true` for only expenses a recurring rule created, `false` for only one-off ones. Leave it out for both.",
+        "cursor": "`nextCursor` from the previous page, with the same `sort` and `direction`."
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/expenses",
+      "tag": "Expenses",
+      "summary": "Create an expense",
+      "description": "Records an expense in a group or between friends. In a group, you, the payers and everyone in the split must be members. Outside a group, you must pay or share it, and everyone else must be your friend. Everyone with a share gets a notification, and balances update right away.",
+      "params": {
+        "amount": "Decimal string, such as `\"42.50\"`.",
+        "paidById": "The one person who paid all of it. Required unless you send `payers`.",
+        "payers": "`[{ userId, amount }]` when several people paid, adding up to `amount`.",
+        "splits": "`[{ userId, amount }]`, one per person, in amounts that add up to `amount`. Required outside a group. In a group, leave out both `splits` and `splitType` to use the group's default split.",
+        "splitType": "`equal`, `percentage`, `custom` or `shares`: how you worked out `splits`, shown in the app. The split itself always comes from `splits`.",
+        "title": "Up to 255 characters.",
+        "description": "Up to 1500 characters.",
+        "categoryId": "From `GET /categories`. Leave it out and we pick one from the title.",
+        "image": "A URL from `POST /expenses/image`.",
+        "latitude": "Send it with `longitude`, or neither.",
+        "locationId": "A place from `GET /places`.",
+        "notifyMe": "`true` sends the notification to you too. Defaults to `false`.",
+        "suggestionId": "The `id` from `POST /expenses/suggest`, if the values came from there.",
+        "clientRequestId": "A UUID v4 that makes retries safe: sending one you've used before returns the original expense instead of creating another."
+      },
+      "omit": [
+        "automated",
+        "scanId"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/expenses/suggest",
+      "tag": "Expenses",
+      "summary": "Suggest the rest of an expense",
+      "description": "Send a title and an amount, and get a draft guessed from your history: currency, group or friends, payer and split, each with a `confidence`, a `reason` and alternatives. Nothing is created: send the values you keep to `POST /expenses`, with the draft's `id` as `suggestionId`.",
+      "params": {
+        "title": "1 to 255 characters.",
+        "amount": "Decimal string, such as `\"42.50\"`.",
+        "timezone": "Your IANA time zone, as a hint."
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/expenses/bulk",
+      "tag": "Expenses",
+      "summary": "Create several expenses",
+      "description": "Takes a list of up to 50 expenses, each like the body of `POST /expenses`, and creates them in order. It isn't all-or-nothing: if one fails you get its error, the ones before it stay created, and the rest are skipped. Give each a `clientRequestId` so you can safely send the list again.",
+      "omit": [
+        "automated",
+        "scanId"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/expenses/image",
+      "tag": "Expenses",
+      "summary": "Upload an expense photo",
+      "description": "Uploads a photo and returns its URL, to use as an expense's `image`. Anyone with the URL can open it.",
+      "params": {
+        "image": "The image file, as a multipart form field: JPEG, PNG, WebP, GIF, HEIC/HEIF or AVIF, up to 20 MB."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/expenses/:id",
+      "tag": "Expenses",
+      "summary": "Get an expense",
+      "description": "Returns one expense with its `shares` and `payers`. Group members can read it, and so can former members if it was added before they left. Outside a group, its creator, payers and the people in it can. Deleted expenses come back too, with `deletedAt` set."
+    },
+    {
+      "method": "PUT",
+      "path": "/expenses/:id",
+      "tag": "Expenses",
+      "summary": "Update an expense",
+      "description": "Changes the fields you send and keeps the rest. Members of its group can edit it; outside a group, its creator, payers and the people in it can. The people in it get a notification, and the change goes into its history.",
+      "params": {
+        "splits": "Replaces the split. Required when you change `amount` or `splitType`, unless the type is `equal`: then the new amount is split equally between the same people.",
+        "payers": "Replaces who paid. Sending only a different `paidById` means that person paid all of it.",
+        "recurrence": "`{ frequency, interval, endDate? }` turns the expense into a recurring one starting on its date. One payer only.",
+        "groupId": "Moves the expense to another group, or `null` to take it out of its group. Everyone in it must be allowed there.",
+        "locationId": "Send `latitude`, `longitude` and `locationId` all as `null` to clear the location."
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/expenses/:id",
+      "tag": "Expenses",
+      "summary": "Delete an expense",
+      "description": "Deletes the expense and updates balances. You can undo it with `POST /expenses/{id}/restore`. Group members can delete it; outside a group, its creator, payers and the people in it can. The people in it get a notification."
+    },
+    {
+      "method": "POST",
+      "path": "/expenses/:id/restore",
+      "tag": "Expenses",
+      "summary": "Restore a deleted expense",
+      "description": "Brings a deleted expense back with the split it had, and updates balances. Current group members can restore it; outside a group, its creator, payers and the people in it can. Restoring one that isn't deleted just returns it."
+    },
+    {
+      "method": "GET",
+      "path": "/expenses/:id/history",
+      "tag": "Expenses",
+      "summary": "List an expense's changes",
+      "description": "Returns the expense's changes, newest first, each with its `action`, who made it (`actorId`) and a `diff`. Anyone who can read the expense can read its history.",
+      "params": {
+        "l": "Page size. Defaults to 25."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/expenses/recurring",
+      "tag": "Recurring expenses",
+      "summary": "List your recurring expenses",
+      "description": "Returns the recurring expenses you created, each with its `nextOccurrence`, payer, currency, group and `totalOccurrences`. Without `l` or `cursor` you get all of them as a plain list; send either one to get pages.",
+      "params": {
+        "status": "`all` (default), `active` or `inactive`.",
+        "sort": "`nextOccurrence` (default) or `amount`.",
+        "direction": "`asc` (default) or `desc`.",
+        "groupId": "Only the ones in this group.",
+        "scope": "`all` (default) or `personal` for only the ones outside groups. Can't be combined with `groupId`.",
+        "l": "Page size, 1 to 100. Defaults to 25."
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/expenses/recurring",
+      "tag": "Recurring expenses",
+      "summary": "Create a recurring expense",
+      "description": "Sets up an expense that repeats from `startDate`. Occurrences already due, up to today, are created right away. Group and friend rules are the same as for `POST /expenses`, with one payer. Counts against your recurring-expense quota, which Gold makes unlimited.",
+      "params": {
+        "frequency": "`daily`, `weekly`, `monthly` or `yearly`.",
+        "interval": "Repeat every this many periods. Defaults to 1: `2` with `weekly` is every other week.",
+        "startDate": "Date of the first occurrence.",
+        "endDate": "Date of the last one. Leave it out to repeat forever.",
+        "paidById": "The one person who pays each time.",
+        "amount": "Decimal string above 0.",
+        "splits": "`[{ userId, amount }]` adding up to `amount`. Required outside a group. In a group, leave it out and each occurrence uses the group's members and default split at the time.",
+        "notifyBeforeOccurrence": "`true` reminds the payer the day before each one. Defaults to `false`.",
+        "title": "Up to 255 characters.",
+        "description": "Up to 320 characters."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/expenses/recurring/:id",
+      "tag": "Recurring expenses",
+      "summary": "Get a recurring expense",
+      "description": "Returns one recurring expense with its `nextOccurrence`, its split, and the expenses it has created so far (`related`). Group members can read one in a group; outside a group, its creator, payer and the people in it can."
+    },
+    {
+      "method": "PUT",
+      "path": "/expenses/recurring/:id",
+      "tag": "Recurring expenses",
+      "summary": "Update a recurring expense",
+      "description": "Changes the fields you send. Changes apply to occurrences from now on; expenses it already created stay as they are. Group members can edit one in a group; outside a group, its creator, payer and the people in it can.",
+      "params": {
+        "active": "`false` pauses it, `true` resumes it.",
+        "splits": "Replaces the split. Required when you change `amount` or `splitType`, unless the type is `equal` or it's a group one that follows the group's default split.",
+        "endDate": "`null` removes the end date.",
+        "groupId": "Moves one between friends into a group. One in a group can't move to another group.",
+        "notifyBeforeOccurrence": "Turns the payer's day-before reminder on or off."
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/expenses/recurring/:id",
+      "tag": "Recurring expenses",
+      "summary": "Delete a recurring expense",
+      "description": "Stops it, so no more occurrences are created, and frees its place in your quota. Expenses it already created stay. This can't be undone."
+    },
+    {
+      "method": "GET",
+      "path": "/expenses/recurring/:id/history",
+      "tag": "Recurring expenses",
+      "summary": "List a recurring expense's changes",
+      "description": "Returns all the changes to a recurring expense, newest first, each with its `action`, who made it (`actorId`) and a `diff`."
+    },
+    {
+      "method": "POST",
+      "path": "/payments",
+      "tag": "Payments",
+      "summary": "Record a payment",
+      "description": "Records that `fromUserId` paid `toUserId`. In a group, you and both people must be members. Outside a group, it must include you, and the two people must be friends or have a balance. The other person gets a notification. A payment that clears your whole balance with someone is recorded as one payment per group it settles, so you can get a list back: check first with `POST /payments/settlement/summary`.",
+      "params": {
+        "amount": "Decimal string above 0, rounded to the currency's decimals.",
+        "description": "Up to 320 characters.",
+        "groupId": "Leave it out for a payment outside groups.",
+        "clientRequestId": "A UUID v4 that makes retries safe: sending one you've used before returns the original payment instead of recording another."
+      },
+      "omit": [
+        "automated",
+        "importId",
+        "importSourceRow"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/payments/settlement/summary",
+      "tag": "Payments",
+      "summary": "Preview a payment",
+      "description": "Takes the same body as `POST /payments` and records nothing. Returns `isSettlement`, whether the payment settles up, and if so the payments that would be recorded, one per group it settles.",
+      "params": {
+        "date": "A full ISO 8601 date and time."
+      },
+      "omit": [
+        "importId",
+        "importSourceRow"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/payments/:id",
+      "tag": "Payments",
+      "summary": "Get a payment",
+      "description": "Returns one payment. In a group, members can read it, and so can former members if it was recorded before they left. Outside a group, its creator, payer and recipient can. Deleted payments come back too, with `deletedAt` set."
+    },
+    {
+      "method": "PUT",
+      "path": "/payments/:id",
+      "tag": "Payments",
+      "summary": "Update a payment",
+      "description": "Changes a payment's `amount`, `currencyId`, `date`, `timezone` or `description`. Who paid whom and the group can't change. Its creator, payer or recipient can edit it. The other person gets a notification.",
+      "omit": [
+        "importId",
+        "importSourceRow"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/payments/:id",
+      "tag": "Payments",
+      "summary": "Delete a payment",
+      "description": "Deletes the payment and updates balances. You can undo it with `POST /payments/{id}/restore`. Its creator, payer or recipient can delete it. The other person gets a notification."
+    },
+    {
+      "method": "POST",
+      "path": "/payments/:id/restore",
+      "tag": "Payments",
+      "summary": "Restore a deleted payment",
+      "description": "Brings a deleted payment back and updates balances. Its creator, payer or recipient can restore it. Restoring one that isn't deleted just returns it."
+    },
+    {
+      "method": "GET",
+      "path": "/payments/:id/history",
+      "tag": "Payments",
+      "summary": "List a payment's changes",
+      "description": "Returns the payment's changes, newest first, each with its `action`, who made it (`actorId`) and a `diff`. Anyone who can read the payment can read its history.",
+      "params": {
+        "l": "Page size. Defaults to 25."
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/payment-reminders",
+      "tag": "Payments",
+      "summary": "Remind someone to pay you",
+      "description": "Sends someone who owes you a notification, or an email if no notification can reach them, saying how much. Without `groupId` it's your overall balance with them; with it, that group's. You can remind the same person once a day, and reminders count against your monthly quota, which Gold makes unlimited. Returns how it was sent and when you can send the next one (`nextAllowedAt`).",
+      "params": {
+        "debtorUserId": "The person who owes you.",
+        "groupId": "Remind them about this group's balance. You must both be in it."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/groups",
+      "tag": "Groups",
+      "summary": "List your groups",
+      "description": "Returns the groups you're in, pinned ones first. Without `l` you get all of them.",
+      "params": {
+        "q": "Part of the group's name, ignoring case and accents. Up to 100 characters.",
+        "l": "Page size. Leave it out to get everything.",
+        "sort": "`lastActivity` (default, most recent first) or `balance` (largest first).",
+        "filter": "Leave it out for every group you haven't archived. `pinned` for pinned ones, `archived` for archived ones."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/groups/hot",
+      "tag": "Groups",
+      "summary": "List your groups by page",
+      "description": "Returns the same groups in the same order as `GET /groups`, without search, as a plain list paged by number. Without `l` you get all of them.",
+      "params": {
+        "p": "Page number, from 1.",
+        "sort": "`lastActivity` (default) or `balance`.",
+        "filter": "`pinned` or `archived`, as on `GET /groups`."
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/groups",
+      "tag": "Groups",
+      "summary": "Create a group",
+      "description": "Creates a group with you as its admin, and adds the people in `groupMembers`. Each of them gets an email and a notification. The new group's `token` lets people join it by link in the app, so keep it private.",
+      "params": {
+        "groupMembers": "User IDs to add, up to 200. You're added on your own.",
+        "type": "`vacation`, `roommates`, `couple`, `travel`, `party`, `other` (default), `festival`, `getaway`, `family`, `work` or `sports`.",
+        "memberBalanceVisibility": "Who can see everyone's balances with `GET /groups/{id}/member-balances`: `all_members` (default), `admins_only` or `no_one`.",
+        "image": "A URL from `POST /groups/image`."
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/groups/image",
+      "tag": "Groups",
+      "summary": "Upload a photo for a new group",
+      "description": "Uploads a photo and returns its URL as `image`, to send as `image` when you create a group. To change an existing group's photo, use `POST /groups/{id}/image`.",
+      "params": {
+        "image": "The image file, as a multipart form field: JPEG, PNG, WebP, GIF, HEIC/HEIF or AVIF, up to 20 MB."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/groups/:id",
+      "tag": "Groups",
+      "summary": "Get a group",
+      "description": "Returns the group's details and settings, your own preferences for it, and your `balance`, `totalOwing` and `totalOwed` in the group's currency. Members only. Keep the group's `token` and `publicToken` private: they let people join it and see its balances."
+    },
+    {
+      "method": "PUT",
+      "path": "/groups/:id",
+      "tag": "Groups",
+      "summary": "Update a group",
+      "description": "Changes the group's name, description, currency, emoji, color, type, smart settlement or who sees everyone's balances, and shows the change in members' activity. Group admins can change anything; other members can only turn smart settlement on or off.",
+      "params": {
+        "useOptimalSettlement": "Smart settlement, which settles the group in the fewest payments.",
+        "type": "The same values as `POST /groups`.",
+        "memberBalanceVisibility": "`all_members`, `admins_only` or `no_one`."
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/groups/:id/preferences",
+      "tag": "Groups",
+      "summary": "Set your group preferences",
+      "description": "Changes how the group shows for you alone, and returns your membership. Send at least one field.",
+      "params": {
+        "pinned": "Pins the group to the top of your list.",
+        "archived": "Archives the group. A pinned group can't be archived.",
+        "excludedFromBalances": "`true` leaves the group out of your overall balance."
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/groups/:id/image",
+      "tag": "Groups",
+      "summary": "Change a group's photo",
+      "description": "Replaces the group's photo with the one you upload, and returns the group. Any member can change it.",
+      "params": {
+        "image": "The image file, as a multipart form field: JPEG, PNG, WebP, GIF, HEIC/HEIF or AVIF, up to 20 MB."
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/groups/:id",
+      "tag": "Groups",
+      "summary": "Delete a group",
+      "description": "Deletes the group with all its expenses, payments and recurring expenses, and shows it in members' activity. Group admins only."
+    },
+    {
+      "method": "GET",
+      "path": "/groups/:id/stats",
+      "tag": "Groups",
+      "summary": "Get a group's spending stats",
+      "description": "Returns the group's spending since it started, in its currency: the total, the number of expenses, the first and last expense dates, who paid, whose shares it was, and spending by category."
+    },
+    {
+      "method": "GET",
+      "path": "/groups/:id/stats/spent-series",
+      "tag": "Groups",
+      "summary": "Get a group's spending over time",
+      "description": "Adds up the group's spending by day, week or month between two dates, in its currency, with the `total` for the whole range. Only periods with spending are listed.",
+      "params": {
+        "startDate": "ISO 8601 date the range starts on.",
+        "endDate": "ISO 8601 date the range ends before.",
+        "granularity": "`day`, `week` (from Monday) or `month`.",
+        "categoryIds": "Can repeat. Only these categories.",
+        "userIds": "Can repeat. Only these people's shares."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/groups/:id/expenses",
+      "tag": "Groups",
+      "summary": "List a group's expenses",
+      "description": "Returns every expense in the group, all at once, each with its payers, category, recurrence and your `share` (`null` if you're not in it). To page through them, use `GET /groups/{id}/activities?type=expenses`."
+    },
+    {
+      "method": "GET",
+      "path": "/groups/:id/expenses/recurring",
+      "tag": "Groups",
+      "summary": "List a group's recurring expenses",
+      "description": "Returns the group's recurring expenses, newest first."
+    },
+    {
+      "method": "GET",
+      "path": "/groups/:id/payments",
+      "tag": "Groups",
+      "summary": "List a group's payments",
+      "description": "Returns every payment in the group, all at once. To page through them, use `GET /groups/{id}/activities?type=payments`."
+    },
+    {
+      "method": "GET",
+      "path": "/groups/:id/activities",
+      "tag": "Groups",
+      "summary": "List a group's expenses and payments",
+      "description": "Returns the group's expenses and payments in one list, newest first. Without `l` you get everything.",
+      "params": {
+        "q": "Text in a title or description, or an exact amount. Up to 100 characters.",
+        "type": "`all` (default), `expenses`, `payments` or `recurring_expenses`.",
+        "categoryIds": "Can repeat. Only expenses in these categories; `uncategorized` for ones without. Leaves payments out.",
+        "paidByIds": "Can repeat. Only items these people paid.",
+        "participantIds": "Can repeat. Only items these people are in.",
+        "creatorIds": "Can repeat. Only items these people added.",
+        "sort": "`date` (default) or `amount`.",
+        "direction": "`desc` (default) or `asc`."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/groups/:id/activities/unsettled",
+      "tag": "Groups",
+      "summary": "List a group's unsettled items",
+      "description": "Like `GET /groups/{id}/activities`, without search, but only the expenses and payments you haven't settled yet."
+    },
+    {
+      "method": "GET",
+      "path": "/groups/:id/activities/settled",
+      "tag": "Groups",
+      "summary": "List a group's settled items",
+      "description": "Like `GET /groups/{id}/activities`, without search, but only the expenses and payments you've already settled."
+    },
+    {
+      "method": "GET",
+      "path": "/groups/:id/balances",
+      "tag": "Groups",
+      "summary": "Get your balances in a group",
+      "description": "Returns your balance with each other member, in the group's currency, following its smart settlement setting. Positive means they owe you. People who left are listed while you still have a balance with them."
+    },
+    {
+      "method": "GET",
+      "path": "/groups/:id/member-balances",
+      "tag": "Groups",
+      "summary": "Get everyone's balances in a group",
+      "description": "Returns every member's total `balance`, and their balance with each other member, in the group's currency. Who can see this depends on the group's `memberBalanceVisibility`."
+    },
+    {
+      "method": "GET",
+      "path": "/groups/:id/smart-settle",
+      "tag": "Groups",
+      "summary": "Settle up in the fewest payments",
+      "description": "Returns the payments that would settle the whole group, who pays whom and how much, largest first. It records nothing: record each one with `POST /payments`."
+    },
+    {
+      "method": "PUT",
+      "path": "/groups/:id/default-splits",
+      "tag": "Groups",
+      "summary": "Set a group's default split",
+      "description": "Sets how new expenses in the group are split when you don't send `splits`, and returns the members. Adding or removing a member sets it back to equal.",
+      "params": {
+        "splitType": "`equal` or `percentage`.",
+        "members": "`[{ memberId, percentage }]`, with the membership IDs from `GET /groups/{id}/members`, not user IDs. For `percentage`, list every member once, with percentages as decimal strings adding up to 100."
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/groups/:id/public-link",
+      "tag": "Groups",
+      "summary": "Turn the public link on or off",
+      "description": "Turns on or off a read-only web page showing who owes whom in the group (first names and last initials) and its 10 latest expenses and payments. Returns its `publicToken`, `null` when it's off. Turning it off and on again makes a new link.",
+      "params": {
+        "enabled": "`true` to turn it on, `false` to turn it off."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/groups/:id/export/csv",
+      "tag": "Groups",
+      "summary": "Export a group as CSV",
+      "description": "Downloads every expense and payment in the group as a CSV file, oldest first: date, title, cost, currency and category, then a column per member with what that row means for them, and a total balance row."
+    },
+    {
+      "method": "GET",
+      "path": "/groups/:id/payment-reminders/preferences",
+      "tag": "Groups",
+      "summary": "Get automatic reminder settings",
+      "description": "Returns the group's automatic payment reminders: `enabled`, `intervalDays`, and `paused`, which is `true` when nothing pays for them anymore. Group admins only."
+    },
+    {
+      "method": "PUT",
+      "path": "/groups/:id/payment-reminders/preferences",
+      "tag": "Groups",
+      "summary": "Set automatic reminders",
+      "description": "Turns automatic payment reminders on or off. While they're on, everyone who owes money in the group is reminded after `intervalDays`, then less and less often, for up to a year. Group admins only, and turning them on needs your Gold or the group's.",
+      "params": {
+        "intervalDays": "Days before the first reminder, 1 to 30. Required when `enabled` is `true`."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/groups/:id/members",
+      "tag": "Group members",
+      "summary": "List a group's members",
+      "description": "Returns the group's members with their name, photo, role, default split percentage, and Gold and guest status. Each `id` is a membership ID, which the `/members/{memberId}` endpoints and default splits take."
+    },
+    {
+      "method": "POST",
+      "path": "/groups/:id/members",
+      "tag": "Group members",
+      "summary": "Add people to a group",
+      "description": "Adds people to the group by user ID, and returns their memberships. Each of them gets an email and a notification. Someone who left comes back as a regular member. The group's default split goes back to equal.",
+      "params": {
+        "members": "User IDs, not membership IDs."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/groups/:id/members/current",
+      "tag": "Group members",
+      "summary": "Get your membership",
+      "description": "Returns your own membership in the group: your role, when you joined, and your archived, pinned and excluded-from-balances preferences."
+    },
+    {
+      "method": "GET",
+      "path": "/groups/:id/members/:memberId",
+      "tag": "Group members",
+      "summary": "Get a group member",
+      "description": "Returns one member: their role, when they joined, their default split, and their public profile.",
+      "params": {
+        "memberId": "The membership ID from `GET /groups/{id}/members`, not a user ID."
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/groups/:id/members/:memberId",
+      "tag": "Group members",
+      "summary": "Change a member's role",
+      "description": "Makes a member an `admin` or a regular `member`. They get a notification. Group admins only. The group's creator keeps their role, and the last admin can't step down.",
+      "params": {
+        "memberId": "The membership ID, not a user ID.",
+        "role": "`admin` or `member`."
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/groups/:id/members/:memberId",
+      "tag": "Group members",
+      "summary": "Remove a member",
+      "description": "Removes a member from the group: remove your own membership to leave it. Any member can remove regular members, only admins can remove admins, and nobody can remove the group's creator. Their balance in the group must be zero first. The default split goes back to equal.",
+      "params": {
+        "memberId": "The membership ID, not a user ID."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/friends",
+      "tag": "Friends",
+      "summary": "List your friends",
+      "description": "Lists your friends with your balance with each, in your currency, their Gold status and your latest activity together. Each item's `id` is the friendship ID the `/friends/{id}` endpoints take. Without `l` you get everyone.",
+      "params": {
+        "q": "Part of a friend's name or username.",
+        "sort": "`balance` (default, largest first) or `lastActivity` (most recent first).",
+        "filter": "`all` (default), `accounts` (people with a BananaSplit account) or `guests`."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/friends/hot",
+      "tag": "Friends",
+      "summary": "List your friends by page",
+      "description": "Returns the same friends as `GET /friends`, without search or filters, as a plain list paged by number. Without `l` you get everyone.",
+      "params": {
+        "l": "Page size.",
+        "p": "Page number, from 1.",
+        "sort": "`balance` (default) or `lastActivity`."
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/friends",
+      "tag": "Friends",
+      "summary": "Send a friend request",
+      "description": "Sends a friend request and returns the pending friendship. They get an email and a push notification. To accept a request someone sent you, use `PUT /friends/{id}`.",
+      "params": {
+        "userId": "Their user ID, for example from `GET /users?q=`."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/friends/requests/incoming",
+      "tag": "Friends",
+      "summary": "List friend requests to you",
+      "description": "Lists the friend requests waiting for your answer, with each sender's basic profile. Answer one with `PUT /friends/{id}`."
+    },
+    {
+      "method": "GET",
+      "path": "/friends/requests/pending",
+      "tag": "Friends",
+      "summary": "List friend requests you sent",
+      "description": "Lists your friend requests still waiting for an answer. Cancel one with `DELETE /friends/{id}`."
+    },
+    {
+      "method": "GET",
+      "path": "/friends/:id",
+      "tag": "Friends",
+      "summary": "Get a friend",
+      "description": "Returns a friendship and the friend's basic profile: name, image, and guest and Gold status. The `id` is the friendship ID from `GET /friends`, not the person's user ID."
+    },
+    {
+      "method": "PUT",
+      "path": "/friends/:id",
+      "tag": "Friends",
+      "summary": "Answer a friend request",
+      "description": "Accepts or rejects a friend request sent to you. Accepting tells the other person and shows up in both your activity feeds.",
+      "params": {
+        "id": "The friendship ID.",
+        "status": "`accepted` or `rejected`."
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/friends/:id",
+      "tag": "Friends",
+      "summary": "Remove a friend or request",
+      "description": "Removes a friend, or cancels or declines a friend request. You can only remove a friend once your balance with them is zero, counting groups too: otherwise you get `409 FRIENDSHIP_HAS_OUTSTANDING_BALANCE`.",
+      "params": {
+        "id": "The friendship ID."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/friends/:id/activities",
+      "tag": "Friends",
+      "summary": "List your activity with a friend",
+      "description": "Lists the expenses and payments between you and a friend, in groups and outside them, newest first. Without `l` you get everything.",
+      "params": {
+        "id": "The friendship ID.",
+        "q": "Text in the title or description, or an exact amount.",
+        "type": "`all` (default), `expenses`, `payments` or `recurring_expenses`.",
+        "group": "`all` (default), `group` for items in groups only, or `non_group`.",
+        "groupId": "Only items in this group.",
+        "sort": "`date` (default) or `amount`.",
+        "direction": "`desc` (default) or `asc`.",
+        "categoryIds": "Can repeat. Only expenses in these categories.",
+        "paidByIds": "Can repeat. Only items these people paid.",
+        "participantIds": "Can repeat. Only items these people are in.",
+        "creatorIds": "Can repeat. Only items these people added."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/friends/:id/groups",
+      "tag": "Friends",
+      "summary": "List groups you share with a friend",
+      "description": "Lists the groups you and a friend are both in, oldest first.",
+      "params": {
+        "id": "The friendship ID."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/invites/users",
+      "tag": "Friends",
+      "summary": "List people who used your invite",
+      "description": "Lists everyone who joined with your friend invite code, with their ID, name, image and username."
+    },
+    {
+      "method": "POST",
+      "path": "/users/guests",
+      "tag": "Guests",
+      "summary": "Create a guest",
+      "description": "Creates a guest you manage, for someone without a BananaSplit account, and makes them your friend right away. With an `email`, we email them an invite, and whoever signs in with that address takes over the guest. Counts against your managed-guest quota.",
+      "params": {
+        "name": "Up to 255 characters.",
+        "email": "Up to 320 characters. Sends the invite email.",
+        "locale": "`en-US` (default), `pt-PT`, `pt-BR` or `es`."
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/users/guests/:id",
+      "tag": "Guests",
+      "summary": "Update a guest you manage",
+      "description": "Changes the fields you send on a guest you manage. Setting `email` emails an invite to that address; you can set guest emails up to 10 times a day.",
+      "params": {
+        "currencyId": "A currency ID from `GET /currencies`.",
+        "email": "Can change only until the guest joins. `null` removes it.",
+        "locale": "`en-US`, `pt-PT`, `pt-BR` or `es`."
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/guests/:id",
+      "tag": "Guests",
+      "summary": "Remove a guest you manage",
+      "description": "Removes a guest you manage and frees a place in your guest quota. A guest with no history is deleted, and one with history is archived, so past expenses stay intact. Returns `outcome`: `deleted` or `archived`."
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/:id",
+      "tag": "Guests",
+      "summary": "Delete a guest you manage",
+      "description": "With an API key, this only works on a guest you manage, like `DELETE /users/guests/{id}`: a guest with no history is deleted, and one with history is archived. Your own account answers `403 SESSION_REQUIRED`: deleting it needs the app."
+    },
+    {
+      "method": "POST",
+      "path": "/bill-sessions",
+      "tag": "Bill sessions",
+      "summary": "Start a bill session",
+      "description": "Starts splitting an itemized bill in a group: members claim what they had, and then it becomes one expense. The other members get a notification. Sessions stay open for 7 days.",
+      "params": {
+        "groupId": "A group you're in.",
+        "items": "1 to 200 items of `{ name, value, quantity? }`: `value` is the line's total as a decimal string, and `quantity` 1 to 999 (default 1).",
+        "currencyCode": "Currency code, such as `EUR`. Defaults to the group's currency.",
+        "totalAmount": "What was actually paid, with tax, tip and discounts, as a decimal string. Leave it out to use the sum of the items.",
+        "paidById": "Who paid, a group member. Defaults to you.",
+        "timezone": "IANA time zone, such as `Europe/Lisbon`.",
+        "image": "URL of the bill's photo, such as one from `POST /expenses/image`."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/groups/:id/bill-sessions",
+      "tag": "Bill sessions",
+      "summary": "List a group's bill sessions",
+      "description": "Returns the group's bill sessions, newest first: the open ones, and those that ended in the last 30 days.",
+      "params": {
+        "limit": "Page size, 1 to 100. Defaults to 25."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/bill-sessions/:id",
+      "tag": "Bill sessions",
+      "summary": "Get a bill session",
+      "description": "Returns the session's items and claims, each person's `totals`, the `unclaimedAmount`, and its `status`: `open`, `finalizing`, `finalized`, `cancelled` or `expired`."
+    },
+    {
+      "method": "PATCH",
+      "path": "/bill-sessions/:id",
+      "tag": "Bill sessions",
+      "summary": "Edit a bill session",
+      "description": "Changes the session's `summary`, `date`, `timezone`, `currencyCode`, `totalAmount` or `paidById`. Its creator or a group admin can, while it's open."
+    },
+    {
+      "method": "POST",
+      "path": "/bill-sessions/:id/items",
+      "tag": "Bill sessions",
+      "summary": "Add an item to a bill session",
+      "description": "Adds an item, `{ name, value, quantity? }`. Its creator or a group admin can, while it's open, up to 200 items."
+    },
+    {
+      "method": "PATCH",
+      "path": "/bill-sessions/:id/items/:itemId",
+      "tag": "Bill sessions",
+      "summary": "Edit a bill session item",
+      "description": "Changes an item's `name`, `value` or `quantity`. Its creator or a group admin can, while it's open. The quantity can't go below what's already claimed."
+    },
+    {
+      "method": "DELETE",
+      "path": "/bill-sessions/:id/items/:itemId",
+      "tag": "Bill sessions",
+      "summary": "Remove a bill session item",
+      "description": "Removes an item and its claims. Its creator or a group admin can, while it's open. The last item can't be removed."
+    },
+    {
+      "method": "PUT",
+      "path": "/bill-sessions/:id/items/:itemId/claims/:userId",
+      "tag": "Bill sessions",
+      "summary": "Claim an item",
+      "description": "Records that someone in the group had this item. Any member can claim for anyone, while the session is open.",
+      "params": {
+        "userId": "The person's user ID.",
+        "units": "How many they had, 1 to 999. Leave it out to share what's left equally with the others who claimed it."
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/bill-sessions/:id/items/:itemId/claims/:userId",
+      "tag": "Bill sessions",
+      "summary": "Release a claim",
+      "description": "Removes someone's claim on an item. Any member can, while the session is open.",
+      "params": {
+        "userId": "The person's user ID."
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/bill-sessions/:id/finalize",
+      "tag": "Bill sessions",
+      "summary": "Finish a bill session",
+      "description": "Turns the session into one group expense, paid by `paidById` and split by what everyone claimed. People get the usual new expense notifications. Its creator or a group admin can, once every item is claimed. Calling it again is safe."
+    },
+    {
+      "method": "POST",
+      "path": "/bill-sessions/:id/cancel",
+      "tag": "Bill sessions",
+      "summary": "Cancel a bill session",
+      "description": "Cancels an open session without creating an expense. Its creator or a group admin can."
+    },
+    {
+      "method": "GET",
+      "path": "/recordables/:entity/:entityId/records",
+      "tag": "Comments and reactions",
+      "summary": "List comments",
+      "description": "Returns the comments on an expense or a group, newest first, with their author, text, attachments, reactions, likes and `replyCount`. Replies aren't included: get them with `GET /records/{recordId}/replies`. You must be able to see the expense or group.",
+      "params": {
+        "entity": "`expense` or `group`.",
+        "entityId": "The expense's or group's ID.",
+        "limit": "Page size, up to 100. Defaults to 25."
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/recordables/:entity/:entityId/records",
+      "tag": "Comments and reactions",
+      "summary": "Add a comment",
+      "description": "Comments on an expense or a group, with text, files, or both. Set `parentRecordId` to reply to a comment; replies go one level deep. Everyone who can see the expense or group gets a notification. Send JSON, or multipart form data to attach files.",
+      "params": {
+        "entity": "`expense` or `group`.",
+        "entityId": "The expense's or group's ID."
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "body": {
+                  "type": "string",
+                  "maxLength": 2000,
+                  "description": "The comment's text. Can be empty when you attach files."
+                },
+                "parentRecordId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Reply to this comment, on the same expense or group."
+                }
+              }
+            }
+          },
+          "multipart/form-data": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "body": {
+                  "type": "string",
+                  "maxLength": 2000,
+                  "description": "The comment's text. Can be empty when you attach files."
+                },
+                "parentRecordId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Reply to this comment, on the same expense or group."
+                },
+                "files": {
+                  "type": "array",
+                  "maxItems": 10,
+                  "items": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "description": "Up to 10 files, 100 MB in all: images up to 20 MB, videos (MP4, MOV, WebM) up to 100 MB, and documents (PDF, Word, Excel, TXT, CSV) up to 25 MB. Repeat the field for each file."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/records/:recordId",
+      "tag": "Comments and reactions",
+      "summary": "Get a comment",
+      "description": "Returns one comment or reply, with its author, text, attachments, reactions, likes and `replyCount`."
+    },
+    {
+      "method": "PATCH",
+      "path": "/records/:recordId",
+      "tag": "Comments and reactions",
+      "summary": "Edit your comment",
+      "description": "Replaces the text of a comment you wrote, up to 2000 characters, and sets `editedAt`. Attachments can't change."
+    },
+    {
+      "method": "DELETE",
+      "path": "/records/:recordId",
+      "tag": "Comments and reactions",
+      "summary": "Delete a comment",
+      "description": "Deletes a comment or reply with its reactions, likes and files. Its author can delete it, and so can the group's admins. This can't be undone. A comment with replies stays as a placeholder so the replies can still be read."
+    },
+    {
+      "method": "GET",
+      "path": "/records/:recordId/replies",
+      "tag": "Comments and reactions",
+      "summary": "List replies to a comment",
+      "description": "Returns the replies to a comment, newest first.",
+      "params": {
+        "limit": "Page size, up to 100. Defaults to 25."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/record-attachments/:attachmentId/url",
+      "tag": "Comments and reactions",
+      "summary": "Get an attachment's download URL",
+      "description": "Returns a fresh download URL for a file attached to a comment, and when it expires (`urlExpiresAt`). Attachment URLs in comments expire, so get a new one once they have. Anyone with the URL can download the file until then."
+    },
+    {
+      "method": "GET",
+      "path": "/recordables/:entity/:entityId/reactions",
+      "tag": "Comments and reactions",
+      "summary": "List reactions",
+      "description": "Returns the emoji reactions on an expense or a group itself, not its comments: each emoji's `count`, whether you reacted (`reactedByMe`), and up to three people who did.",
+      "params": {
+        "entity": "`expense` or `group`."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/recordables/:entity/:entityId/reactions/people",
+      "tag": "Comments and reactions",
+      "summary": "List who reacted",
+      "description": "Returns the people who reacted to an expense or a group, newest first, each with their emoji.",
+      "params": {
+        "entity": "`expense` or `group`.",
+        "emoji": "Only people who reacted with this emoji.",
+        "limit": "Page size, up to 100. Defaults to 25."
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/recordables/:entity/:entityId/reactions",
+      "tag": "Comments and reactions",
+      "summary": "React",
+      "description": "Adds your emoji reaction to an expense or a group. You have one reaction each, so a new emoji replaces your old one. Its creator gets a notification. Returns the updated reactions.",
+      "params": {
+        "entity": "`expense` or `group`.",
+        "emoji": "1 to 32 characters."
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/recordables/:entity/:entityId/reactions/:emoji",
+      "tag": "Comments and reactions",
+      "summary": "Remove your reaction",
+      "description": "Removes your reaction from an expense or a group, and returns the updated reactions. URL-encode the emoji in the path.",
+      "params": {
+        "entity": "`expense` or `group`."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/records/:recordId/reactions",
+      "tag": "Comments and reactions",
+      "summary": "List reactions to a comment",
+      "description": "Returns the emoji reactions on a comment or reply: each emoji's `count`, whether you reacted (`reactedByMe`), and up to three people who did."
+    },
+    {
+      "method": "GET",
+      "path": "/records/:recordId/reactions/people",
+      "tag": "Comments and reactions",
+      "summary": "List who reacted to a comment",
+      "description": "Returns the people who reacted to a comment, newest first, each with their emoji.",
+      "params": {
+        "emoji": "Only people who reacted with this emoji.",
+        "limit": "Page size, up to 100. Defaults to 25."
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/records/:recordId/reactions",
+      "tag": "Comments and reactions",
+      "summary": "React to a comment",
+      "description": "Adds your emoji reaction to a comment or reply. A new emoji replaces your old one. Its author gets a notification. Returns the updated reactions.",
+      "params": {
+        "emoji": "1 to 32 characters."
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/records/:recordId/reactions/:emoji",
+      "tag": "Comments and reactions",
+      "summary": "Remove your reaction to a comment",
+      "description": "Removes your reaction from a comment, and returns the updated reactions. URL-encode the emoji in the path."
+    },
+    {
+      "method": "GET",
+      "path": "/records/:recordId/likes/people",
+      "tag": "Comments and reactions",
+      "summary": "List who liked a comment",
+      "description": "Returns the people who liked a comment, newest first.",
+      "params": {
+        "limit": "Page size, up to 100. Defaults to 25."
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/records/:recordId/likes",
+      "tag": "Comments and reactions",
+      "summary": "Like a comment",
+      "description": "Likes a comment or reply, and returns its like `count`. Likes are apart from reactions. Its author gets a notification the first time."
+    },
+    {
+      "method": "DELETE",
+      "path": "/records/:recordId/likes",
+      "tag": "Comments and reactions",
+      "summary": "Unlike a comment",
+      "description": "Takes back your like on a comment, and returns its like `count`."
+    },
+    {
+      "method": "POST",
+      "path": "/ai/scan",
+      "tag": "Receipt scanning",
+      "summary": "Scan a receipt or statement",
+      "description": "Reads a photo or PDF, works out whether it's a bill, a bank statement or something else, and returns `type` and what it read in `content`, shaped like the matching endpoint below. Uses one of your monthly receipt scans; failed scans are given back. It creates no expense.",
+      "params": {
+        "image": "The photo or PDF, as a multipart form field, up to 20 MB. PDFs up to 10 pages.",
+        "date": "Today's date (ISO 8601), to fill in dates printed without a year.",
+        "context": "A hint for the scan, up to 500 characters.",
+        "locale": "Language tag, such as `pt-PT`.",
+        "groupId": "Use the group's shared Gold scans."
+      },
+      "omit": [
+        "clientScanId",
+        "retryOfScanId",
+        "flow",
+        "source"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/ai/generic",
+      "tag": "Receipt scanning",
+      "summary": "Read a price from a photo",
+      "description": "Reads a single `price`, `currency`, `date` and `summary` from a photo or PDF. Takes the same fields as `POST /ai/scan`, and uses one monthly scan.",
+      "omit": [
+        "clientScanId",
+        "retryOfScanId",
+        "flow",
+        "source"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/ai/bill/items",
+      "tag": "Receipt scanning",
+      "summary": "Read a bill's items",
+      "description": "Reads a receipt or bill into its line items and discounts, with its date, currency and a summary. Takes the same fields as `POST /ai/scan`, and uses one monthly scan.",
+      "omit": [
+        "clientScanId",
+        "retryOfScanId",
+        "flow",
+        "source"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/ai/bank/items",
+      "tag": "Receipt scanning",
+      "summary": "Read a bank statement",
+      "description": "Reads the outgoing transactions from a bank statement. Takes the same fields as `POST /ai/scan`, and uses one monthly scan.",
+      "omit": [
+        "clientScanId",
+        "retryOfScanId",
+        "flow",
+        "source"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/share-scans",
+      "tag": "Receipt scanning",
+      "summary": "Scan a receipt into expenses",
+      "description": "Uploads a receipt photo or PDF and answers `202` straight away. We then scan it, create the expense, or up to 20 from a bank statement, and send you a notification. Check how it went with `GET /share-scans/{id}`. Uses one monthly scan.",
+      "params": {
+        "file": "The photo or PDF, as a multipart form field, up to 20 MB.",
+        "clientRequestId": "A UUID v4 you make up for each upload, so a retry never scans twice.",
+        "target": "Where the expenses go, as a JSON string: `{\"type\":\"personal\"}` (default), `{\"type\":\"group\",\"groupId\":\"...\"}` or `{\"type\":\"friend\",\"friendshipId\":\"...\"}`.",
+        "timezone": "IANA time zone for the expense dates. Defaults to UTC.",
+        "date": "The current date and time (ISO 8601)."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/share-scans/:id",
+      "tag": "Receipt scanning",
+      "summary": "Get a receipt scan's status",
+      "description": "Returns a scan you started with `POST /share-scans`: `pending`, `created` with the new `expenseIds`, or `failed` with a `reason`: `no_scans`, `unsupported_file`, `unreadable`, `no_amount`, `no_currency`, `target_unavailable` or `scan_failed`."
+    },
+    {
+      "method": "POST",
+      "path": "/imports/splitwise/preview",
+      "tag": "Imports",
+      "summary": "Check a Splitwise export",
+      "description": "Checks a CSV exported from Splitwise without importing anything. Returns its participants, each with a `columnIndex`, row counts, its currency, any `issues` and `warnings`, and, when there are no issues, a `previewToken` to import it with for the next hour.",
+      "params": {
+        "file": "The CSV file, as a multipart form field, up to 10 MiB.",
+        "timezone": "IANA time zone of the export, such as `Europe/Lisbon`."
+      },
+      "files": [
+        "file"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/imports/member-matches",
+      "tag": "Imports",
+      "summary": "Match export names to people",
+      "description": "Suggests who each participant in an export is: up to 5 people each, from you, your friends, and the group's members when you send `groupId`, each with a `confidence` and a `reason`. It changes nothing.",
+      "params": {
+        "participants": "Up to 50 `{ columnIndex, name }`, from `POST /imports/splitwise/preview`.",
+        "groupId": "Also match against this group's members.",
+        "source": "`splitwise`."
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/groups/:id/imports/splitwise",
+      "tag": "Imports",
+      "summary": "Import a Splitwise export",
+      "description": "Imports a Splitwise export's expenses and payments into the group, recorded as you, and returns `201` with counts. Participants you don't map to a member become new guests you manage. Nobody gets notifications for imported items, and an export already imported into the group gets `409`.",
+      "params": {
+        "file": "The CSV file, as a multipart form field, up to 10 MiB. Send this or `previewToken`.",
+        "previewToken": "From `POST /imports/splitwise/preview`, instead of `file`.",
+        "timezone": "IANA time zone of the export.",
+        "memberMappings": "A JSON string, `[{ \"columnIndex\": 0, \"userId\": \"...\" }]`, mapping columns to group members."
+      },
+      "files": [
+        "file"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/currencies",
+      "tag": "Lookups",
+      "summary": "List currencies",
+      "description": "Lists every supported currency with its ID, name, code, symbol and decimals. Use the ID as `currencyId` in expenses and payments. No API key needed.",
+      "public": true
+    },
+    {
+      "method": "GET",
+      "path": "/currencies/:id",
+      "tag": "Lookups",
+      "summary": "Get a currency",
+      "description": "Returns one currency, including its type (`fiat` or `crypto`), its exchange rate to US dollars (`exchangeRateToBase`), and when that rate was last updated."
+    },
+    {
+      "method": "GET",
+      "path": "/categories",
+      "tag": "Lookups",
+      "summary": "List expense categories",
+      "description": "Lists the categories you can give an expense, as `id` and `name`, in display order."
+    },
+    {
+      "method": "GET",
+      "path": "/places",
+      "tag": "Lookups",
+      "summary": "Search places",
+      "description": "Searches BananaSplit's list of places by name and returns matches alphabetically. Use a place's `id` as an expense's `locationId`.",
+      "params": {
+        "q": "Text in the place's name, up to 255 characters. Leave it empty to list places alphabetically.",
+        "l": "Maximum results, 1 to 100. Defaults to 25."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/places/nearby",
+      "tag": "Lookups",
+      "summary": "Find places nearby",
+      "description": "Returns places within a radius of a point, nearest first, each with its `distanceMeters`.",
+      "params": {
+        "latitude": "-90 to 90.",
+        "longitude": "-180 to 180.",
+        "radiusMeters": "Search radius in meters, 1 to 50000. Defaults to 1000.",
+        "l": "Maximum results, 1 to 100. Defaults to 10."
+      }
+    }
+  ]
+}

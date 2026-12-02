@@ -1,0 +1,87 @@
+---
+title: Authentication
+description: Create an API key and send it with every request.
+---
+
+Every request to the BananaSplit API carries an API key in the `x-api-key` header. A key acts as you: it sees what you see and records things as you, like the app does.
+
+## Who can create keys
+
+API keys are part of **Banana Gold**. To create one, you need:
+
+- **Banana Gold of your own**, whether bought, gifted, earned as a reward, or Lifetime. A group's Gold only counts inside that group, and a key works everywhere, so group Gold doesn't count.
+- **A verified email address.**
+
+## Create a key
+
+1. In the BananaSplit app, open your settings and go to **API keys**.
+2. Give the key a name, such as `Home server`, so you can tell your keys apart.
+3. Pick when it expires, from 1 to 365 days, or choose never.
+4. Copy the key. It starts with `bsk_`, and the app shows it **only once**: only a hash of it is stored.
+
+You can have up to 10 keys at a time. The list shows each key's first characters, such as `bsk_AbCdEf`, when it was created, when it expires, and when it was last used.
+
+## Use a key
+
+Send the key in the `x-api-key` header:
+
+<CodeGroup>
+
+```bash curl
+curl https://api.bananasplit.net/current-user \
+  -H "x-api-key: $BANANASPLIT_API_KEY"
+```
+
+```javascript JavaScript
+const response = await fetch("https://api.bananasplit.net/current-user", {
+  headers: { "x-api-key": process.env.BANANASPLIT_API_KEY },
+});
+const me = await response.json();
+```
+
+```python Python
+import os
+import requests
+
+response = requests.get(
+    "https://api.bananasplit.net/current-user",
+    headers={"x-api-key": os.environ["BANANASPLIT_API_KEY"]},
+)
+me = response.json()
+```
+
+</CodeGroup>
+
+A missing, unknown, revoked or expired key gets `401 Unauthorized`.
+
+## What a key can't do
+
+A key is for reading and recording your expenses, payments, groups and balances. Some things always need the app, and a key gets `403` with the code `API_KEY_NOT_ALLOWED` there:
+
+- Creating, reading or redeeming friend codes
+- Joining a group by its invite link
+- Claiming a guest
+- Editing your profile, which holds your IBAN and phone number
+- Signing a device up for push notifications
+- Buying, gifting or managing Banana Gold
+
+A key also can't create or revoke keys, delete your account (`403 SESSION_REQUIRED`), or change your sign-in details.
+
+## When Gold ends
+
+A key stops working as soon as you no longer have Gold, and every request gets `403 API_KEY_GOLD_REQUIRED`. Your keys are then deleted:
+
+- **Right away**, when your Gold has ended for good, such as after a refund.
+- **After 3 days**, when your paid period runs out and no renewal arrives. A renewal can reach us a little after your period ends, and if it does, your keys work again.
+
+Deleted keys don't come back: once you have Gold again, create new ones. You can still see and revoke your keys in the app while your Gold is gone.
+
+## Keep your keys safe
+
+Anyone with your key can do what it can, as you.
+
+- Keep keys on servers and in scripts you control. Never put one in a website, an app you ship, or a code repository.
+- Read it from an environment variable or a secret manager instead of writing it in your code.
+- Give each script or machine its own key, so you can revoke one without breaking the others.
+- Set an expiry if you only need a key for a while.
+- If a key leaks, revoke it in the app. It stops working at once.

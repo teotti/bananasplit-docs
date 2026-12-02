@@ -1,0 +1,71 @@
+---
+title: Errors and limits
+description: Status codes, error bodies, and how many requests a key can make.
+---
+
+## Error bodies
+
+Most errors come back as JSON with a stable `code` you can branch on, and a `message` for people:
+
+```json
+{
+  "code": "API_KEY_NOT_ALLOWED",
+  "message": "This can't be done with an API key. Use the BananaSplit app."
+}
+```
+
+A few are different:
+
+- `401` answers with the plain text `Unauthorized`.
+- Some errors on expenses, payments and comments are a plain-text message, without a `code`.
+- A request that doesn't match the endpoint's schema gets `422`, saying which part is wrong. Creating expenses and payments answers `400` instead.
+- `500` adds a `requestId`. Include it if you contact us about the error.
+
+## Status codes
+
+| Status | Meaning |
+|--------|---------|
+| `400` | The request can't be done as sent. The `code` and `message` say why. |
+| `401` | The API key is missing, unknown, revoked or expired. |
+| `403` | Not allowed. See the codes below. A `User-Agent` that looks like a crawler, naming one such as `Googlebot` or containing `crawler`, `spider`, `scraper` or `scanner`, gets `Bots are not allowed to access this API`. |
+| `404` | Not found, or not yours to see. A group you're not in answers `404`, not `403`. |
+| `409` | Conflicts with the current state, such as removing a friend you still have a balance with. |
+| `410` | The person was a guest who has since joined: the body has their new `mergedIntoUserId`. |
+| `422` | The request doesn't match the schema: a missing field, a wrong type, or a value out of range. |
+| `429` | Too many requests. See [rate limits](#rate-limits). |
+| `500` | Something went wrong on our side. |
+
+## API key codes
+
+| Status | Code | When |
+|--------|------|------|
+| `403` | `API_KEY_GOLD_REQUIRED` | The key's owner no longer has Banana Gold. See [when Gold ends](/api-reference/authentication#when-gold-ends). |
+| `403` | `API_KEY_NOT_ALLOWED` | The endpoint needs the app. See [what a key can't do](/api-reference/authentication#what-a-key-cant-do). |
+| `403` | `SESSION_REQUIRED` | Deleting your own account needs the app. |
+| `429` | `RATE_LIMIT_EXCEEDED` | More than 20 requests in a minute. |
+| `429` | `API_KEY_DAILY_LIMIT_EXCEEDED` | More than 500 requests in a day. |
+
+## Rate limits
+
+| Limit | Applies to |
+|-------|------------|
+| **20 requests a minute** | You, across your API keys and the [CLI](/cli/overview). |
+| **500 requests a day** | All your API keys together. The 24 hours start at the first request they count. |
+
+Past either limit, you get `429` with a `Retry-After` header and the same number of seconds in the body:
+
+```json
+{
+  "code": "API_KEY_DAILY_LIMIT_EXCEEDED",
+  "message": "API keys allow 500 requests a day. Please try again later.",
+  "retryAfterSeconds": 41230
+}
+```
+
+Requests the per-minute limit turns away don't count toward the daily one. Wait for `Retry-After` before you try again.
+
+Some features have limits of their own, whichever way you use them:
+
+- **Receipt scans, payment reminders, recurring expenses and guests** have quotas. [`GET /quotas`](/api-reference/account/get-your-feature-quotas) shows how much of each you've used and your limit.
+- **Reminding the same person** works once a day.
+- **Setting a guest's email** works 10 times a day.

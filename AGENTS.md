@@ -17,6 +17,8 @@ BananaSplit is an expense tracking app for splitting costs with friends across v
 /cli/                 # CLI documentation
 /agents/              # Agent integration guides
 /qr-code/             # QR Code API reference
+/api-reference/       # REST API reference (API keys, Banana Gold)
+/scripts/             # build-api-spec.mjs and the endpoints it keeps
 docs.json             # Mintlify configuration
 llms.txt              # Agent-friendly summary
 ```
@@ -49,11 +51,22 @@ Document:
 - CLI installation, authentication, and all commands
 - Agent skill installation and usage
 - QR Code API endpoints and examples
+- REST API endpoints that a Banana Gold member's API key can call, in `api-reference/`
 
 Do not document:
-- Internal API endpoints (use CLI instead)
+- Endpoints an API key can't call: session-only, app-only (`API_KEY_NOT_ALLOWED`), admin and internal ones
 - Mobile app internals
 - Admin features
+
+## API reference
+
+`api-reference/openapi.json` is generated: don't edit it by hand. List an endpoint, with its summary, description and group, in `scripts/api-endpoints.json`, then rebuild from the server's full OpenAPI document (`/swagger/json` on a server with `ENABLE_OPENAPI=true`, signed in as an admin):
+
+```bash
+node scripts/build-api-spec.mjs path/to/full-openapi.json
+```
+
+The script also writes the API reference tab's endpoint groups in `docs.json`.
 
 ## Mintlify tools
 
