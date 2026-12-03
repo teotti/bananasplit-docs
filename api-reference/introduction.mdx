@@ -43,6 +43,7 @@ All requests use HTTPS and send and receive JSON.
 - **Retries are safe** when you create expenses and payments with a `clientRequestId`, a UUID v4 you make up. Sending one you've used before returns what it created the first time, instead of creating it again.
 - **Deleting** an expense or payment can be undone: restore it with its `restore` endpoint.
 - **Changes notify people**, like in the app. Adding an expense tells the people in it, and they see it in their activity.
+- **Records say they came from the API.** Expenses and payments you create with a key have `origin` set to `"api"`, so you can tell them from ones made elsewhere.
 
 ## Rate limits
 

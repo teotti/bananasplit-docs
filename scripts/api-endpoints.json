@@ -75,7 +75,7 @@
       "path": "/users/:id",
       "tag": "Account",
       "summary": "Get a user's profile",
-      "description": "Returns someone's public profile: name, image, username, bio, currency, and guest and Gold status. If you're friends, you also get their phone number, IBAN, the friendship and your balance with them. Your own ID returns your full account. A merged guest returns `410` with `mergedIntoUserId`."
+      "description": "Returns someone's public profile: name, image, username, bio, currency, and guest and Gold status. If you're friends, you also get their phone number, IBAN, the friendship and your balance with them. Your own ID returns the same account as `GET /current-user`, plus `isGold`. A merged guest returns `410` with `mergedIntoUserId`."
     },
     {
       "method": "GET",
@@ -94,7 +94,7 @@
       "summary": "Upload your profile photo",
       "description": "Replaces your profile photo with the image you upload, and returns your updated account.",
       "params": {
-        "image": "The image file, as a multipart form field: JPEG, PNG, WebP, GIF, HEIC/HEIF or AVIF, up to 20 MB."
+        "image": "The image file, as a multipart form field: JPEG, PNG, WebP, GIF, HEIC/HEIF or AVIF, up to 20 MB. The type is read from the file itself: any other file gets `400 INVALID_IMAGE`."
       }
     },
     {
@@ -322,7 +322,7 @@
       "summary": "Upload an expense photo",
       "description": "Uploads a photo and returns its URL, to use as an expense's `image`. Anyone with the URL can open it.",
       "params": {
-        "image": "The image file, as a multipart form field: JPEG, PNG, WebP, GIF, HEIC/HEIF or AVIF, up to 20 MB."
+        "image": "The image file, as a multipart form field: JPEG, PNG, WebP, GIF, HEIC/HEIF or AVIF, up to 20 MB. The type is read from the file itself: any other file gets `400 INVALID_IMAGE`."
       }
     },
     {
@@ -569,7 +569,7 @@
       "summary": "Upload a photo for a new group",
       "description": "Uploads a photo and returns its URL as `image`, to send as `image` when you create a group. To change an existing group's photo, use `POST /groups/{id}/image`.",
       "params": {
-        "image": "The image file, as a multipart form field: JPEG, PNG, WebP, GIF, HEIC/HEIF or AVIF, up to 20 MB."
+        "image": "The image file, as a multipart form field: JPEG, PNG, WebP, GIF, HEIC/HEIF or AVIF, up to 20 MB. The type is read from the file itself: any other file gets `400 INVALID_IMAGE`."
       }
     },
     {
@@ -584,8 +584,9 @@
       "path": "/groups/:id",
       "tag": "Groups",
       "summary": "Update a group",
-      "description": "Changes the group's name, description, currency, emoji, color, type, smart settlement or who sees everyone's balances, and shows the change in members' activity. Group admins can change anything; other members can only turn smart settlement on or off.",
+      "description": "Changes the group's name, description, currency, emoji, color, type, smart settlement or who sees everyone's balances, or removes its photo, and shows the change in members' activity. Group admins can change anything; other members can only turn smart settlement on or off.",
       "params": {
+        "image": "`null` removes the group's photo. To change the photo, use `POST /groups/{id}/image`.",
         "useOptimalSettlement": "Smart settlement, which settles the group in the fewest payments.",
         "type": "The same values as `POST /groups`.",
         "memberBalanceVisibility": "`all_members`, `admins_only` or `no_one`."
@@ -608,9 +609,9 @@
       "path": "/groups/:id/image",
       "tag": "Groups",
       "summary": "Change a group's photo",
-      "description": "Replaces the group's photo with the one you upload, and returns the group. Any member can change it.",
+      "description": "Replaces the group's photo with the one you upload, and returns the group. Any member can change it. To remove it, a group admin sends `image: null` to `PUT /groups/{id}`.",
       "params": {
-        "image": "The image file, as a multipart form field: JPEG, PNG, WebP, GIF, HEIC/HEIF or AVIF, up to 20 MB."
+        "image": "The image file, as a multipart form field: JPEG, PNG, WebP, GIF, HEIC/HEIF or AVIF, up to 20 MB. The type is read from the file itself: any other file gets `400 INVALID_IMAGE`."
       }
     },
     {

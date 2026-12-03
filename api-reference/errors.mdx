@@ -45,6 +45,14 @@ A few are different:
 | `429` | `RATE_LIMIT_EXCEEDED` | More than 20 requests in a minute. |
 | `429` | `API_KEY_DAILY_LIMIT_EXCEEDED` | More than 500 requests in a day. |
 
+## Upload codes
+
+| Status | Code | When |
+|--------|------|------|
+| `400` | `INVALID_IMAGE` | An uploaded photo isn't a JPEG, PNG, WebP, GIF, HEIC, HEIF or AVIF image. The type is read from the file itself, not from the type it was sent as. |
+
+A photo over 20 MB is refused before it's read, with `422`.
+
 ## Rate limits
 
 | Limit | Applies to |

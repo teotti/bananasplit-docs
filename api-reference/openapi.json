@@ -80,13 +80,250 @@
   "paths": {
     "/current-user": {
       "get": {
-        "operationId": "getCurrent-user",
-        "summary": "Get your account",
-        "description": "Returns your own account, including private details like your email, phone number, IBAN, locale and default currency (EUR if you haven't set one).",
-        "tags": [
-          "Account"
-        ],
         "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "nullable": true,
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "emailVerified": {
+                      "type": "boolean"
+                    },
+                    "image": {
+                      "nullable": true,
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "username": {
+                      "nullable": true,
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "displayUsername": {
+                      "nullable": true,
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "bio": {
+                      "nullable": true,
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "phoneNumber": {
+                      "nullable": true,
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "iban": {
+                      "nullable": true,
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "locale": {
+                      "type": "string",
+                      "enum": [
+                        "en-US",
+                        "pt-PT",
+                        "pt-BR",
+                        "es"
+                      ]
+                    },
+                    "isGuest": {
+                      "type": "boolean"
+                    },
+                    "currencyId": {
+                      "nullable": true,
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "currency": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "symbol": {
+                          "nullable": true,
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "decimals": {
+                          "type": "number"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "fiat",
+                            "crypto"
+                          ]
+                        },
+                        "exchangeRateToBase": {
+                          "type": "string"
+                        },
+                        "updatedAt": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            {
+                              "format": "date",
+                              "type": "string"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "code",
+                        "symbol",
+                        "decimals",
+                        "type",
+                        "exchangeRateToBase",
+                        "updatedAt"
+                      ]
+                    },
+                    "createdAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    },
+                    "updatedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "email",
+                    "emailVerified",
+                    "image",
+                    "username",
+                    "displayUsername",
+                    "bio",
+                    "phoneNumber",
+                    "iban",
+                    "locale",
+                    "isGuest",
+                    "currencyId",
+                    "createdAt",
+                    "updatedAt"
+                  ]
+                }
+              }
+            }
+          },
           "401": {
             "description": "The API key is missing, unknown, revoked or expired.",
             "content": {
@@ -94,6 +331,92 @@
                 "schema": {
                   "type": "string",
                   "const": "Unauthorized"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed. The body's `code` says why, such as `API_KEY_GOLD_REQUIRED` or `API_KEY_NOT_ALLOWED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request doesn't match the schema.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "const": "validation",
+                      "type": "string"
+                    },
+                    "on": {
+                      "type": "string"
+                    },
+                    "summary": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "undefined"
+                        }
+                      ]
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "undefined"
+                        }
+                      ]
+                    },
+                    "found": {},
+                    "property": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "undefined"
+                        }
+                      ]
+                    },
+                    "expected": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "undefined"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "on"
+                  ]
                 }
               }
             }
@@ -136,7 +459,13 @@
               }
             }
           }
-        }
+        },
+        "operationId": "getCurrent-user",
+        "summary": "Get your account",
+        "description": "Returns your own account, including private details like your email, phone number, IBAN, locale and default currency (EUR if you haven't set one).",
+        "tags": [
+          "Account"
+        ]
       }
     },
     "/users/{id}": {
@@ -153,7 +482,7 @@
         ],
         "operationId": "getUsersById",
         "summary": "Get a user's profile",
-        "description": "Returns someone's public profile: name, image, username, bio, currency, and guest and Gold status. If you're friends, you also get their phone number, IBAN, the friendship and your balance with them. Your own ID returns your full account. A merged guest returns `410` with `mergedIntoUserId`.",
+        "description": "Returns someone's public profile: name, image, username, bio, currency, and guest and Gold status. If you're friends, you also get their phone number, IBAN, the friendship and your balance with them. Your own ID returns the same account as `GET /current-user`, plus `isGold`. A merged guest returns `410` with `mergedIntoUserId`.",
         "tags": [
           "Account"
         ],
@@ -547,7 +876,7 @@
                   "image": {
                     "type": "string",
                     "format": "binary",
-                    "description": "The image file, as a multipart form field: JPEG, PNG, WebP, GIF, HEIC/HEIF or AVIF, up to 20 MB."
+                    "description": "The image file, as a multipart form field: JPEG, PNG, WebP, GIF, HEIC/HEIF or AVIF, up to 20 MB. The type is read from the file itself: any other file gets `400 INVALID_IMAGE`."
                   }
                 },
                 "required": [
@@ -4408,6 +4737,10 @@
                                           {
                                             "const": "assistant",
                                             "type": "string"
+                                          },
+                                          {
+                                            "const": "api",
+                                            "type": "string"
                                           }
                                         ]
                                       },
@@ -4593,6 +4926,10 @@
                                           },
                                           {
                                             "const": "assistant",
+                                            "type": "string"
+                                          },
+                                          {
+                                            "const": "api",
                                             "type": "string"
                                           }
                                         ]
@@ -5541,6 +5878,10 @@
                                   },
                                   {
                                     "const": "assistant",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "api",
                                     "type": "string"
                                   }
                                 ]
@@ -7052,6 +7393,10 @@
                           "type": "string"
                         },
                         {
+                          "const": "api",
+                          "type": "string"
+                        },
+                        {
                           "type": "null"
                         }
                       ]
@@ -8532,7 +8877,7 @@
                   "image": {
                     "type": "string",
                     "format": "binary",
-                    "description": "The image file, as a multipart form field: JPEG, PNG, WebP, GIF, HEIC/HEIF or AVIF, up to 20 MB."
+                    "description": "The image file, as a multipart form field: JPEG, PNG, WebP, GIF, HEIC/HEIF or AVIF, up to 20 MB. The type is read from the file itself: any other file gets `400 INVALID_IMAGE`."
                   }
                 },
                 "required": [
@@ -9134,16 +9479,6 @@
                                 }
                               ]
                             },
-                            "token": {
-                              "anyOf": [
-                                {
-                                  "type": "string"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ]
-                            },
                             "useOptimalSettlement": {
                               "type": "boolean"
                             },
@@ -9236,7 +9571,6 @@
                             "createdAt",
                             "updatedAt",
                             "deletedAt",
-                            "token",
                             "useOptimalSettlement",
                             "defaultSplitType",
                             "type",
@@ -9588,6 +9922,10 @@
                         },
                         {
                           "const": "mcp_automation",
+                          "type": "string"
+                        },
+                        {
+                          "const": "api",
                           "type": "string"
                         },
                         {
@@ -10330,6 +10668,10 @@
                               "type": "string"
                             },
                             {
+                              "const": "api",
+                              "type": "string"
+                            },
+                            {
                               "type": "null"
                             }
                           ]
@@ -10639,6 +10981,10 @@
                             },
                             {
                               "const": "mcp_automation",
+                              "type": "string"
+                            },
+                            {
+                              "const": "api",
                               "type": "string"
                             },
                             {
@@ -11169,6 +11515,10 @@
                         },
                         {
                           "const": "mcp_automation",
+                          "type": "string"
+                        },
+                        {
+                          "const": "api",
                           "type": "string"
                         },
                         {
@@ -11987,16 +12337,6 @@
                                     }
                                   ]
                                 },
-                                "token": {
-                                  "anyOf": [
-                                    {
-                                      "type": "string"
-                                    },
-                                    {
-                                      "type": "null"
-                                    }
-                                  ]
-                                },
                                 "useOptimalSettlement": {
                                   "type": "boolean"
                                 },
@@ -12089,7 +12429,6 @@
                                 "createdAt",
                                 "updatedAt",
                                 "deletedAt",
-                                "token",
                                 "useOptimalSettlement",
                                 "defaultSplitType",
                                 "type",
@@ -12441,6 +12780,10 @@
                             },
                             {
                               "const": "mcp_automation",
+                              "type": "string"
+                            },
+                            {
+                              "const": "api",
                               "type": "string"
                             },
                             {
@@ -13039,16 +13382,6 @@
                                     }
                                   ]
                                 },
-                                "token": {
-                                  "anyOf": [
-                                    {
-                                      "type": "string"
-                                    },
-                                    {
-                                      "type": "null"
-                                    }
-                                  ]
-                                },
                                 "useOptimalSettlement": {
                                   "type": "boolean"
                                 },
@@ -13141,7 +13474,6 @@
                                 "createdAt",
                                 "updatedAt",
                                 "deletedAt",
-                                "token",
                                 "useOptimalSettlement",
                                 "defaultSplitType",
                                 "type",
@@ -13493,6 +13825,10 @@
                             },
                             {
                               "const": "mcp_automation",
+                              "type": "string"
+                            },
+                            {
+                              "const": "api",
                               "type": "string"
                             },
                             {
@@ -14517,16 +14853,6 @@
                                       }
                                     ]
                                   },
-                                  "token": {
-                                    "anyOf": [
-                                      {
-                                        "type": "string"
-                                      },
-                                      {
-                                        "type": "null"
-                                      }
-                                    ]
-                                  },
                                   "useOptimalSettlement": {
                                     "type": "boolean"
                                   },
@@ -14619,7 +14945,6 @@
                                   "createdAt",
                                   "updatedAt",
                                   "deletedAt",
-                                  "token",
                                   "useOptimalSettlement",
                                   "defaultSplitType",
                                   "type",
@@ -15115,16 +15440,6 @@
                                           }
                                         ]
                                       },
-                                      "token": {
-                                        "anyOf": [
-                                          {
-                                            "type": "string"
-                                          },
-                                          {
-                                            "type": "null"
-                                          }
-                                        ]
-                                      },
                                       "useOptimalSettlement": {
                                         "type": "boolean"
                                       },
@@ -15217,7 +15532,6 @@
                                       "createdAt",
                                       "updatedAt",
                                       "deletedAt",
-                                      "token",
                                       "useOptimalSettlement",
                                       "defaultSplitType",
                                       "type",
@@ -17049,6 +17363,10 @@
                                 "type": "string"
                               },
                               {
+                                "const": "api",
+                                "type": "string"
+                              },
+                              {
                                 "type": "null"
                               }
                             ]
@@ -17476,16 +17794,6 @@
                                 }
                               ]
                             },
-                            "token": {
-                              "anyOf": [
-                                {
-                                  "type": "string"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ]
-                            },
                             "useOptimalSettlement": {
                               "type": "boolean"
                             },
@@ -17578,7 +17886,6 @@
                             "createdAt",
                             "updatedAt",
                             "deletedAt",
-                            "token",
                             "useOptimalSettlement",
                             "defaultSplitType",
                             "type",
@@ -19550,6 +19857,10 @@
                               "type": "string"
                             },
                             {
+                              "const": "api",
+                              "type": "string"
+                            },
+                            {
                               "type": "null"
                             }
                           ]
@@ -19706,6 +20017,10 @@
                               },
                               {
                                 "const": "mcp_automation",
+                                "type": "string"
+                              },
+                              {
+                                "const": "api",
                                 "type": "string"
                               },
                               {
@@ -20229,16 +20544,6 @@
                                     "type": "string",
                                     "format": "date-time"
                                   },
-                                  "token": {
-                                    "anyOf": [
-                                      {
-                                        "type": "string"
-                                      },
-                                      {
-                                        "type": "null"
-                                      }
-                                    ]
-                                  },
                                   "description": {
                                     "anyOf": [
                                       {
@@ -20295,7 +20600,6 @@
                                   "id",
                                   "createdAt",
                                   "updatedAt",
-                                  "token",
                                   "description",
                                   "currencyId",
                                   "emoji",
@@ -20772,16 +21076,6 @@
                                 }
                               ]
                             },
-                            "token": {
-                              "anyOf": [
-                                {
-                                  "type": "string"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ]
-                            },
                             "useOptimalSettlement": {
                               "type": "boolean"
                             },
@@ -20874,7 +21168,6 @@
                             "createdAt",
                             "updatedAt",
                             "deletedAt",
-                            "token",
                             "useOptimalSettlement",
                             "defaultSplitType",
                             "type",
@@ -20906,6 +21199,10 @@
                         },
                         {
                           "const": "mcp_automation",
+                          "type": "string"
+                        },
+                        {
+                          "const": "api",
                           "type": "string"
                         },
                         {
@@ -21418,6 +21715,10 @@
                         },
                         {
                           "const": "mcp_automation",
+                          "type": "string"
+                        },
+                        {
+                          "const": "api",
                           "type": "string"
                         },
                         {
@@ -21999,16 +22300,6 @@
                                     }
                                   ]
                                 },
-                                "token": {
-                                  "anyOf": [
-                                    {
-                                      "type": "string"
-                                    },
-                                    {
-                                      "type": "null"
-                                    }
-                                  ]
-                                },
                                 "useOptimalSettlement": {
                                   "type": "boolean"
                                 },
@@ -22101,7 +22392,6 @@
                                 "createdAt",
                                 "updatedAt",
                                 "deletedAt",
-                                "token",
                                 "useOptimalSettlement",
                                 "defaultSplitType",
                                 "type",
@@ -22133,6 +22423,10 @@
                             },
                             {
                               "const": "mcp_automation",
+                              "type": "string"
+                            },
+                            {
+                              "const": "api",
                               "type": "string"
                             },
                             {
@@ -22518,16 +22812,6 @@
                                     }
                                   ]
                                 },
-                                "token": {
-                                  "anyOf": [
-                                    {
-                                      "type": "string"
-                                    },
-                                    {
-                                      "type": "null"
-                                    }
-                                  ]
-                                },
                                 "useOptimalSettlement": {
                                   "type": "boolean"
                                 },
@@ -22620,7 +22904,6 @@
                                 "createdAt",
                                 "updatedAt",
                                 "deletedAt",
-                                "token",
                                 "useOptimalSettlement",
                                 "defaultSplitType",
                                 "type",
@@ -22652,6 +22935,10 @@
                             },
                             {
                               "const": "mcp_automation",
+                              "type": "string"
+                            },
+                            {
+                              "const": "api",
                               "type": "string"
                             },
                             {
@@ -24392,7 +24679,7 @@
                   "image": {
                     "type": "string",
                     "format": "binary",
-                    "description": "The image file, as a multipart form field: JPEG, PNG, WebP, GIF, HEIC/HEIF or AVIF, up to 20 MB."
+                    "description": "The image file, as a multipart form field: JPEG, PNG, WebP, GIF, HEIC/HEIF or AVIF, up to 20 MB. The type is read from the file itself: any other file gets `400 INVALID_IMAGE`."
                   }
                 },
                 "required": [
@@ -25049,7 +25336,8 @@
                     "description": "`all_members`, `admins_only` or `no_one`."
                   },
                   "image": {
-                    "type": "null"
+                    "type": "null",
+                    "description": "`null` removes the group's photo. To change the photo, use `POST /groups/{id}/image`."
                   }
                 }
               }
@@ -25135,16 +25423,6 @@
                         }
                       ]
                     },
-                    "token": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
                     "useOptimalSettlement": {
                       "type": "boolean"
                     },
@@ -25202,7 +25480,6 @@
                     "createdAt",
                     "updatedAt",
                     "deletedAt",
-                    "token",
                     "useOptimalSettlement",
                     "defaultSplitType",
                     "type",
@@ -25368,7 +25645,7 @@
         },
         "operationId": "putGroupsById",
         "summary": "Update a group",
-        "description": "Changes the group's name, description, currency, emoji, color, type, smart settlement or who sees everyone's balances, and shows the change in members' activity. Group admins can change anything; other members can only turn smart settlement on or off.",
+        "description": "Changes the group's name, description, currency, emoji, color, type, smart settlement or who sees everyone's balances, or removes its photo, and shows the change in members' activity. Group admins can change anything; other members can only turn smart settlement on or off.",
         "tags": [
           "Groups"
         ]
@@ -25474,16 +25751,6 @@
                         }
                       ]
                     },
-                    "token": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
                     "useOptimalSettlement": {
                       "type": "boolean"
                     },
@@ -25541,7 +25808,6 @@
                     "createdAt",
                     "updatedAt",
                     "deletedAt",
-                    "token",
                     "useOptimalSettlement",
                     "defaultSplitType",
                     "type",
@@ -26101,7 +26367,7 @@
                   "image": {
                     "type": "string",
                     "format": "binary",
-                    "description": "The image file, as a multipart form field: JPEG, PNG, WebP, GIF, HEIC/HEIF or AVIF, up to 20 MB."
+                    "description": "The image file, as a multipart form field: JPEG, PNG, WebP, GIF, HEIC/HEIF or AVIF, up to 20 MB. The type is read from the file itself: any other file gets `400 INVALID_IMAGE`."
                   }
                 },
                 "required": [
@@ -26190,16 +26456,6 @@
                         }
                       ]
                     },
-                    "token": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
                     "useOptimalSettlement": {
                       "type": "boolean"
                     },
@@ -26257,7 +26513,6 @@
                     "createdAt",
                     "updatedAt",
                     "deletedAt",
-                    "token",
                     "useOptimalSettlement",
                     "defaultSplitType",
                     "type",
@@ -26434,7 +26689,7 @@
         },
         "operationId": "postGroupsByIdImage",
         "summary": "Change a group's photo",
-        "description": "Replaces the group's photo with the one you upload, and returns the group. Any member can change it.",
+        "description": "Replaces the group's photo with the one you upload, and returns the group. Any member can change it. To remove it, a group admin sends `image: null` to `PUT /groups/{id}`.",
         "tags": [
           "Groups"
         ]
@@ -27807,16 +28062,6 @@
                               }
                             ]
                           },
-                          "token": {
-                            "anyOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ]
-                          },
                           "useOptimalSettlement": {
                             "type": "boolean"
                           },
@@ -27864,7 +28109,6 @@
                           "createdAt",
                           "updatedAt",
                           "deletedAt",
-                          "token",
                           "useOptimalSettlement",
                           "defaultSplitType",
                           "type",
@@ -27891,6 +28135,10 @@
                           },
                           {
                             "const": "mcp_automation",
+                            "type": "string"
+                          },
+                          {
+                            "const": "api",
                             "type": "string"
                           },
                           {
@@ -29020,16 +29268,6 @@
                               }
                             ]
                           },
-                          "token": {
-                            "anyOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ]
-                          },
                           "useOptimalSettlement": {
                             "type": "boolean"
                           },
@@ -29077,7 +29315,6 @@
                           "createdAt",
                           "updatedAt",
                           "deletedAt",
-                          "token",
                           "useOptimalSettlement",
                           "defaultSplitType",
                           "type",
@@ -29104,6 +29341,10 @@
                           },
                           {
                             "const": "mcp_automation",
+                            "type": "string"
+                          },
+                          {
+                            "const": "api",
                             "type": "string"
                           },
                           {
@@ -34681,16 +34922,6 @@
                           }
                         ]
                       },
-                      "token": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      },
                       "useOptimalSettlement": {
                         "type": "boolean"
                       },
@@ -34738,7 +34969,6 @@
                       "createdAt",
                       "updatedAt",
                       "deletedAt",
-                      "token",
                       "useOptimalSettlement",
                       "defaultSplitType",
                       "type",
