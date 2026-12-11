@@ -109,6 +109,19 @@ Claude: BananaSplit is an approved connector in the Claude directory — https:/
 
 Available tools: get_current_user, get_balance, get_balance_users, list_currencies, list_categories, list_friends, list_groups, get_group, list_group_members, list_group_activities, create_group, list_expenses, get_expense, create_expense, update_expense, delete_expense, restore_expense, get_payment, preview_payment, create_payment, restore_payment, list_recurring_expenses, get_recurring_expense, create_recurring_expense, update_recurring_expense, delete_recurring_expense.
 
+## REST API
+
+Base URL: `https://api.bananasplit.net`
+
+Banana Gold members can call the API as themselves with an API key, created in the BananaSplit app. Send it in the `x-api-key` header:
+```
+curl https://api.bananasplit.net/current-user -H "x-api-key: bsk_..."
+```
+
+IDs are UUIDs, amounts are decimal strings, and lists page with `l` and `cursor`. Limits: 20 requests a minute and 500 a day. Friend codes, group invite links, claiming guests, the profile, push sign-up and buying Gold need the app (403 `API_KEY_NOT_ALLOWED`).
+
+Reference: https://docs.bananasplit.net/api-reference/introduction
+
 ## Key Concepts
 
 - **Balance**: Net amount owed between you and others
@@ -124,6 +137,7 @@ Available tools: get_current_user, get_balance, get_balance_users, list_currenci
 - CLI reference: https://docs.bananasplit.net/cli/commands
 - Agent setup: https://docs.bananasplit.net/agents/overview
 - MCP setup: https://docs.bananasplit.net/mcp/setup
+- API reference: https://docs.bananasplit.net/api-reference/introduction
 - FAQ: https://docs.bananasplit.net/faq
 - Glossary: https://docs.bananasplit.net/glossary
 - Changelog: https://docs.bananasplit.net/changelog

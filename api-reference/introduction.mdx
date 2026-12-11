@@ -1,0 +1,50 @@
+---
+title: API overview
+description: Read and record your expenses, payments, groups, and balances from your own code.
+---
+
+The BananaSplit API lets your scripts and tools do what you do in the app: add expenses, record payments, check balances, and keep your groups up to date. It's the same API the app uses, and you call it as yourself with an API key, a **Banana Gold** feature.
+
+<Tip>Don't want to write code? The [CLI](/cli/overview) and the [MCP server](/mcp/overview) cover the everyday things, and they're free.</Tip>
+
+## Base URL
+
+```
+https://api.bananasplit.net
+```
+
+All requests use HTTPS and send and receive JSON.
+
+## Quickstart
+
+<Steps>
+  <Step title="Create a key">
+    In the BananaSplit app, open your settings, go to **API keys**, and create one. Copy it now: it's shown only once. See [authentication](/api-reference/authentication).
+  </Step>
+  <Step title="Check who you are">
+    ```bash
+    export BANANASPLIT_API_KEY="bsk_..."
+    curl https://api.bananasplit.net/current-user -H "x-api-key: $BANANASPLIT_API_KEY"
+    ```
+  </Step>
+  <Step title="Check your balance">
+    ```bash
+    curl https://api.bananasplit.net/balance -H "x-api-key: $BANANASPLIT_API_KEY"
+    ```
+  </Step>
+</Steps>
+
+## Conventions
+
+- **IDs are UUIDs.** People, groups, expenses, payments, and currencies are all referred to by ID. Look currencies up with [`GET /currencies`](/api-reference/lookups/list-currencies) and people with [`GET /friends`](/api-reference/friends/list-your-friends).
+- **Amounts are decimal strings**, such as `"21.50"`, so no precision is lost.
+- **Dates** are ISO 8601. Send a date and time with an offset, such as `2026-12-02T20:30:00+01:00`, or without one, such as `2026-12-02T20:30`, together with a `timezone` like `Europe/Lisbon`. A date on its own, such as `2026-12-02`, means midnight UTC.
+- **Lists that page** take a page size, `l` (or `limit` on comments), and a `cursor`. They answer `{ "items": [...], "nextCursor": "...", "hasMore": true }`: pass `nextCursor` as `cursor` to get the next page.
+- **Retries are safe** when you create expenses and payments with a `clientRequestId`, a UUID v4 you make up. Sending one you've used before returns what it created the first time, instead of creating it again.
+- **Deleting** an expense or payment can be undone: restore it with its `restore` endpoint.
+- **Changes notify people**, like in the app. Adding an expense tells the people in it, and they see it in their activity.
+- **Records say they came from the API.** Expenses and payments you create with a key have `origin` set to `"api"`, so you can tell them from ones made elsewhere.
+
+## Rate limits
+
+Each user can make 20 requests a minute and 500 a day with their keys. See [errors and limits](/api-reference/errors).

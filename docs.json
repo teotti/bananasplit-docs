@@ -16,43 +16,284 @@
     "dark": "/images/favicon-16x16.png"
   },
   "navigation": {
-    "pages": [
+    "tabs": [
       {
-        "group": "Getting started",
-        "pages": [
-          "index",
-          "quickstart",
-          "faq",
-          "glossary",
-          "changelog"
+        "tab": "Guides",
+        "groups": [
+          {
+            "group": "Getting started",
+            "pages": [
+              "index",
+              "quickstart",
+              "faq",
+              "glossary",
+              "changelog"
+            ]
+          },
+          {
+            "group": "CLI",
+            "pages": [
+              "cli/overview",
+              "cli/installation",
+              "cli/authentication",
+              "cli/commands",
+              "cli/output-formats"
+            ]
+          },
+          {
+            "group": "Agent integration",
+            "pages": [
+              "agents/overview",
+              "agents/skill-installation",
+              "agents/supported-agents",
+              "agents/example-prompts"
+            ]
+          },
+          {
+            "group": "MCP",
+            "pages": [
+              "mcp/overview",
+              "mcp/setup",
+              "mcp/tools",
+              "mcp/always-on"
+            ]
+          }
         ]
       },
       {
-        "group": "CLI",
-        "pages": [
-          "cli/overview",
-          "cli/installation",
-          "cli/authentication",
-          "cli/commands",
-          "cli/output-formats"
-        ]
-      },
-      {
-        "group": "Agent integration",
-        "pages": [
-          "agents/overview",
-          "agents/skill-installation",
-          "agents/supported-agents",
-          "agents/example-prompts"
-        ]
-      },
-      {
-        "group": "MCP",
-        "pages": [
-          "mcp/overview",
-          "mcp/setup",
-          "mcp/tools",
-          "mcp/always-on"
+        "tab": "API reference",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": [
+              "api-reference/introduction",
+              "api-reference/authentication",
+              "api-reference/errors"
+            ]
+          },
+          {
+            "group": "Account",
+            "openapi": "/api-reference/openapi.json",
+            "pages": [
+              "GET /current-user",
+              "GET /users/{id}",
+              "GET /users",
+              "POST /users/avatar",
+              "GET /quotas",
+              "GET /billing/entitlements",
+              "GET /billing/groups/{groupId}/entitlements",
+              "GET /billing/group-gift",
+              "GET /notifications/preferences",
+              "PUT /notifications/preferences",
+              "GET /marketing/preferences",
+              "PUT /marketing/preferences"
+            ]
+          },
+          {
+            "group": "Balances",
+            "openapi": "/api-reference/openapi.json",
+            "pages": [
+              "GET /balance",
+              "GET /balance/users",
+              "GET /balance/breakdown",
+              "GET /my/balance",
+              "GET /users/{id}/balances",
+              "GET /connections"
+            ]
+          },
+          {
+            "group": "Activity",
+            "openapi": "/api-reference/openapi.json",
+            "pages": [
+              "GET /activities",
+              "GET /my/activities"
+            ]
+          },
+          {
+            "group": "Expenses",
+            "openapi": "/api-reference/openapi.json",
+            "pages": [
+              "GET /expenses",
+              "POST /expenses",
+              "POST /expenses/suggest",
+              "POST /expenses/bulk",
+              "POST /expenses/image",
+              "GET /expenses/{id}",
+              "PUT /expenses/{id}",
+              "DELETE /expenses/{id}",
+              "POST /expenses/{id}/restore",
+              "GET /expenses/{id}/history"
+            ]
+          },
+          {
+            "group": "Recurring expenses",
+            "openapi": "/api-reference/openapi.json",
+            "pages": [
+              "GET /expenses/recurring",
+              "POST /expenses/recurring",
+              "GET /expenses/recurring/{id}",
+              "PUT /expenses/recurring/{id}",
+              "DELETE /expenses/recurring/{id}",
+              "GET /expenses/recurring/{id}/history"
+            ]
+          },
+          {
+            "group": "Payments",
+            "openapi": "/api-reference/openapi.json",
+            "pages": [
+              "POST /payments",
+              "POST /payments/settlement/summary",
+              "GET /payments/{id}",
+              "PUT /payments/{id}",
+              "DELETE /payments/{id}",
+              "POST /payments/{id}/restore",
+              "GET /payments/{id}/history",
+              "POST /payment-reminders"
+            ]
+          },
+          {
+            "group": "Groups",
+            "openapi": "/api-reference/openapi.json",
+            "pages": [
+              "GET /groups",
+              "GET /groups/hot",
+              "POST /groups",
+              "POST /groups/image",
+              "GET /groups/{id}",
+              "PUT /groups/{id}",
+              "PUT /groups/{id}/preferences",
+              "POST /groups/{id}/image",
+              "DELETE /groups/{id}",
+              "GET /groups/{id}/stats",
+              "GET /groups/{id}/stats/spent-series",
+              "GET /groups/{id}/expenses",
+              "GET /groups/{id}/expenses/recurring",
+              "GET /groups/{id}/payments",
+              "GET /groups/{id}/activities",
+              "GET /groups/{id}/activities/unsettled",
+              "GET /groups/{id}/activities/settled",
+              "GET /groups/{id}/balances",
+              "GET /groups/{id}/member-balances",
+              "GET /groups/{id}/smart-settle",
+              "PUT /groups/{id}/default-splits",
+              "PUT /groups/{id}/public-link",
+              "GET /groups/{id}/export/csv",
+              "GET /groups/{id}/payment-reminders/preferences",
+              "PUT /groups/{id}/payment-reminders/preferences"
+            ]
+          },
+          {
+            "group": "Group members",
+            "openapi": "/api-reference/openapi.json",
+            "pages": [
+              "GET /groups/{id}/members",
+              "POST /groups/{id}/members",
+              "GET /groups/{id}/members/current",
+              "GET /groups/{id}/members/{memberId}",
+              "PUT /groups/{id}/members/{memberId}",
+              "DELETE /groups/{id}/members/{memberId}"
+            ]
+          },
+          {
+            "group": "Friends",
+            "openapi": "/api-reference/openapi.json",
+            "pages": [
+              "GET /friends",
+              "GET /friends/hot",
+              "POST /friends",
+              "GET /friends/requests/incoming",
+              "GET /friends/requests/pending",
+              "GET /friends/{id}",
+              "PUT /friends/{id}",
+              "DELETE /friends/{id}",
+              "GET /friends/{id}/activities",
+              "GET /friends/{id}/groups",
+              "GET /invites/users"
+            ]
+          },
+          {
+            "group": "Guests",
+            "openapi": "/api-reference/openapi.json",
+            "pages": [
+              "POST /users/guests",
+              "PUT /users/guests/{id}",
+              "DELETE /users/guests/{id}",
+              "DELETE /users/{id}"
+            ]
+          },
+          {
+            "group": "Bill sessions",
+            "openapi": "/api-reference/openapi.json",
+            "pages": [
+              "POST /bill-sessions",
+              "GET /groups/{id}/bill-sessions",
+              "GET /bill-sessions/{id}",
+              "PATCH /bill-sessions/{id}",
+              "POST /bill-sessions/{id}/items",
+              "PATCH /bill-sessions/{id}/items/{itemId}",
+              "DELETE /bill-sessions/{id}/items/{itemId}",
+              "PUT /bill-sessions/{id}/items/{itemId}/claims/{userId}",
+              "DELETE /bill-sessions/{id}/items/{itemId}/claims/{userId}",
+              "POST /bill-sessions/{id}/finalize",
+              "POST /bill-sessions/{id}/cancel"
+            ]
+          },
+          {
+            "group": "Comments and reactions",
+            "openapi": "/api-reference/openapi.json",
+            "pages": [
+              "GET /recordables/{entity}/{entityId}/records",
+              "POST /recordables/{entity}/{entityId}/records",
+              "GET /records/{recordId}",
+              "PATCH /records/{recordId}",
+              "DELETE /records/{recordId}",
+              "GET /records/{recordId}/replies",
+              "GET /record-attachments/{attachmentId}/url",
+              "GET /recordables/{entity}/{entityId}/reactions",
+              "GET /recordables/{entity}/{entityId}/reactions/people",
+              "POST /recordables/{entity}/{entityId}/reactions",
+              "DELETE /recordables/{entity}/{entityId}/reactions/{emoji}",
+              "GET /records/{recordId}/reactions",
+              "GET /records/{recordId}/reactions/people",
+              "POST /records/{recordId}/reactions",
+              "DELETE /records/{recordId}/reactions/{emoji}",
+              "GET /records/{recordId}/likes/people",
+              "POST /records/{recordId}/likes",
+              "DELETE /records/{recordId}/likes"
+            ]
+          },
+          {
+            "group": "Receipt scanning",
+            "openapi": "/api-reference/openapi.json",
+            "pages": [
+              "POST /ai/scan",
+              "POST /ai/generic",
+              "POST /ai/bill/items",
+              "POST /ai/bank/items",
+              "POST /share-scans",
+              "GET /share-scans/{id}"
+            ]
+          },
+          {
+            "group": "Imports",
+            "openapi": "/api-reference/openapi.json",
+            "pages": [
+              "POST /imports/splitwise/preview",
+              "POST /imports/member-matches",
+              "POST /groups/{id}/imports/splitwise"
+            ]
+          },
+          {
+            "group": "Lookups",
+            "openapi": "/api-reference/openapi.json",
+            "pages": [
+              "GET /currencies",
+              "GET /currencies/{id}",
+              "GET /categories",
+              "GET /places",
+              "GET /places/nearby"
+            ]
+          }
         ]
       }
     ],
@@ -72,6 +313,11 @@
           "anchor": "MCP",
           "href": "/mcp/overview",
           "icon": "plug"
+        },
+        {
+          "anchor": "API",
+          "href": "/api-reference/introduction",
+          "icon": "code"
         }
       ]
     }
